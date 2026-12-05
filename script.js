@@ -260,30 +260,25 @@
   });
   syncHighlightBtn();
 
-  // ---- Font toggle: the typography icon at the pill's left
-  // end switches the certificate's font between Solaiman Lipi
+  // ---- Font toggle: the typography icon in the pill
+  // switches the certificate's font between Solaiman Lipi
   // and Kalpurush, back and forth with each tap. It drives a
   // class on the sheet itself, so the preview, the printout
-  // and the PDF all set in the chosen font. The button stays
-  // lit while Kalpurush is on, and its title names the font
-  // currently in use. ----
+  // and the PDF all set in the chosen font. The switch is
+  // completely silent by design: no toast, no label, and the
+  // button itself never lights up, changes colour or names
+  // a font — nothing anywhere on the page reveals which of
+  // the two fonts is currently in use; only the
+  // certificate's own letterforms change. ----
   var fontBtn = document.getElementById("btnFontToggle");
   var kalpurushOn = false;
-  function syncFontBtn() {
-    fontBtn.classList.toggle("active", kalpurushOn);
-    fontBtn.setAttribute("aria-pressed", kalpurushOn ? "true" : "false");
-    fontBtn.title = kalpurushOn ? "ফন্ট: কালপুরুষ" : "ফন্ট: সোলাইমান লিপি";
-  }
   fontBtn.addEventListener("click", function () {
     kalpurushOn = !kalpurushOn;
     sheet.classList.toggle("font-kalpurush", kalpurushOn);
-    syncFontBtn();
     // Letter widths differ between the fonts, so re-fit the
     // one-line mosque name for the newly chosen font.
     layoutSheet();
-    showToast(kalpurushOn ? "ফন্ট: কালপুরুষ" : "ফন্ট: সোলাইমান লিপি", 1800);
   });
-  syncFontBtn();
 
   // ---- Mosque name: always one line. The name is measured with a
   // hidden twin span at the base size; if it is wider than the
@@ -428,6 +423,33 @@
           onclone: function (doc, clonedEl) {
             var s = clonedEl.querySelector(".sheet");
             if (s) { s.style.boxShadow = "none"; }
+            // Kalpurush bold in the PDF: the on-screen
+            // emboldening uses -webkit-text-stroke, which
+            // html2canvas cannot paint — a rasterised sheet
+            // would lose the bold entirely. So in the clone
+            // used only for this capture, the same
+            // bold-designated parts get a fine text-shadow in
+            // their own colour offset to both sides (and a
+            // touch vertically): html2canvas does paint
+            // text-shadow, so the PDF keeps the same clear
+            // bold the preview and print show. Sizes are read
+            // from the live sheet's matching elements, whose
+            // order is identical to the clone's.
+            if (s && s.classList.contains("font-kalpurush")) {
+              var sel = ".b, .mosque-name, .doc-title, .sign .role, .sign .pres-name, .code-badge .code-num";
+              var live = sheet.querySelectorAll(sel);
+              var cloned = s.querySelectorAll(sel);
+              for (var bi = 0; bi < cloned.length && bi < live.length; bi++) {
+                var cs = window.getComputedStyle(live[bi]);
+                var fs = parseFloat(cs.fontSize) || 16;
+                var off = Math.max(0.35, fs * 0.03).toFixed(2);
+                var vOff = Math.max(0.2, fs * 0.016).toFixed(2);
+                var col = cs.color;
+                cloned[bi].style.textShadow =
+                  off + "px 0 0 " + col + ", -" + off + "px 0 0 " + col +
+                  ", 0 " + vOff + "px 0 " + col + ", 0 -" + vOff + "px 0 " + col;
+              }
+            }
           }
         });
       })

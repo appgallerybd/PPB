@@ -280,6 +280,24 @@ input, select{ -webkit-tap-highlight-color:transparent; }
    the pill's left end) the whole sheet — preview, print and
    PDF alike — sets in Kalpurush instead. */
 .sheet.font-kalpurush{ font-family:"Kalpurush", "SolaimanLipi", "Noto Serif Bengali", serif; }
+/* Kalpurush ships in a single (regular) weight, so the
+   places this certificate sets bold — weight 800 — would
+   otherwise render in exactly the same weight as the
+   regular text around them. In Kalpurush mode the
+   bold-designated parts therefore get a fine stroke in
+   their own colour around every letter: a real, visible
+   emboldening that holds in the preview and in print, and
+   because the width is in em it scales with each element's
+   own font size. (Solaiman Lipi has a true bold, so it
+   needs no help.) */
+.sheet.font-kalpurush .b,
+.sheet.font-kalpurush .mosque-name,
+.sheet.font-kalpurush .doc-title,
+.sheet.font-kalpurush .sign .role,
+.sheet.font-kalpurush .sign .pres-name,
+.sheet.font-kalpurush .code-badge .code-num{
+  -webkit-text-stroke:.035em currentColor;
+}
 .sheet .mosque-name{
   margin:0; text-align:center; color:#1877f2; font-weight:800;
   font-size:5.4cqw; line-height:1.25; letter-spacing:.01em;

@@ -46,10 +46,13 @@
 
         <div class="action-dock" id="actionDock">
           <div class="dock-bar" id="dockBar">
-            <button class="dock-icon" id="btnFontToggle" type="button" aria-pressed="false" aria-label="ফন্ট বদল করুন" title="ফন্ট: সোলাইমান লিপি">
+            <button class="dock-icon" id="btnFontToggle" type="button" aria-label="ফন্ট বদল করুন" title="ফন্ট বদল করুন">
               <!-- Premium font / typography icon: a bold Bengali অ
                    beside a pair of swap arrows — one tap changes the
-                   certificate's font, the next tap changes it back. -->
+                   certificate's font, the next tap changes it back.
+                   The switch is silent by design: no toast, no label
+                   and no lit state ever reveals which of the two
+                   fonts is currently in use. -->
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><text x="7.4" y="16.4" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none">অ</text><path d="M13.6 6.4h5.6"/><path d="m17.2 4.2 2.2 2.2-2.2 2.2"/><path d="M19.2 17.6h-5.6"/><path d="m15.6 15.4-2.2 2.2 2.2 2.2"/></svg>
             </button>
             <button class="dock-icon" id="btnPreview" type="button" aria-pressed="false" aria-controls="previewPanel" aria-label="প্রিভিউ দেখুন" title="প্রিভিউ">
@@ -63,14 +66,18 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12C5 6.9 8.6 4.7 12 4.7s7 2.2 9.5 7.3c-2.5 5.1-6.1 7.3-9.5 7.3S5 17.1 2.5 12Z"/><path d="M5.1 9.9C6.9 7 9.3 5.6 12 5.6c2.7 0 5.1 1.4 6.9 4.3" stroke-width="1.2" opacity=".7"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>
             </button>
             <button class="dock-icon active" id="btnEditor" type="button" aria-pressed="true" aria-controls="certForm" aria-label="এডিটরে ফিরুন" title="এডিটর">
-              <!-- Premium fountain pen (কলম) in art-line style: pure
-                   line work — the classic nib outline with its
-                   pointed tip, the round breather hole and the slit
-                   running down to the tip, plus a fine inner curve
-                   for depth. Unmistakably a pen nib, never a pencil.
+              <!-- Premium editing pen in art-line style: a fountain
+                   pen tilted at a writing slant — nib down at the
+                   lower left as if a hand is mid-stroke with it —
+                   its barrel rising to the upper right, with the
+                   nib's breather hole and slit, a fine grip line and
+                   cap band for depth, and a gentle handwritten
+                   flourish line flowing along beneath the tip.
+                   Unmistakably "writing / editing" at a glance, in
+                   the same line style as the pill's other icons.
                    Tapping it returns to the editor; while the editor
                    is open this button stays lit. -->
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.9c-3.5-3.2-5.4-6.1-5.4-9.6 0-3.8 2.2-6.6 5.4-8.5 3.2 1.9 5.4 4.7 5.4 8.5 0 3.5-1.9 6.4-5.4 9.6Z"/><path d="M8.5 7.4c1-1 2.2-1.5 3.5-1.5s2.5.5 3.5 1.5" stroke-width="1.2" opacity=".7"/><circle cx="12" cy="14.4" r="1.2"/><path d="M12 15.6v3.2"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 13.8 13.05 8.75Q15.1 8.9 15.24 10.95L10.2 16.5c-2.1.6-4 1.6-5.6 2.9.6-2.1 1.6-3.9 2.9-5.6Z"/><path d="M7.5 13.8 10.2 16.5" stroke-width="1.2" opacity=".7"/><path d="M11.85 12.15 14.05 9.95" stroke-width="1.2" opacity=".7"/><circle cx="7" cy="17" r="1.05"/><path d="M6.26 17.74 5.24 18.76" stroke-width="1.4"/><path d="M2.9 21.1c2.6-1 5.2-1 7.8 0 2.2.9 4.4 1 6.6.3" stroke-width="1.6"/></svg>
             </button>
             <button class="dock-icon active" id="btnHighlight" type="button" aria-pressed="true" aria-label="নীল হাইলাইট" title="নীল হাইলাইট">
               <!-- A droplet filled with the Facebook blue itself, so
