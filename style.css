@@ -171,6 +171,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 
 /* ===== The A4 certificate ===== */
 .sheet{
+  position:relative;
   background:#ffffff; color:#111111;
   width:100%; aspect-ratio:210 / 297;
   padding:6.5cqw 8.2cqw;
@@ -187,23 +188,36 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .sheet .mosque-addr{
   margin:.8cqw 0 0; text-align:center; font-size:2.45cqw; line-height:1.5; font-weight:400;
 }
-/* Centre code stamp: sits at the very top-right corner of the
-   page, above the mosque name, so the code is the first thing
-   the eye lands on. A thick border frames it like a stamp;
-   the number itself is large and bold (and follows the red
-   highlight toggle through the .hl class, like the code in
-   the body text). */
+/* Centre code stamp: pinned to the very top-right corner of
+   the page, showing only the number — no "কেন্দ্র কোড" label.
+   It is absolutely positioned, so it takes no space in the
+   header flow and the mosque name keeps its exact place at
+   the top of the page. Around the number there is no box:
+   an inline SVG draws a hand-drawn-style open circle — a pen
+   stroke looped around the number whose two ends do not
+   quite meet, leaving a small gap at the upper right. Being
+   real DOM/SVG (not a background image), the ring renders
+   identically in the preview, in print, and in the
+   html2canvas PDF. The number is a balanced medium-small:
+   just under body-text size, but bold so it stays easy to
+   spot and read at a glance in the corner (and follows the
+   red highlight toggle through the .hl class, like the code
+   in the body text). */
 .sheet .code-row{
-  display:flex; justify-content:flex-end; margin-bottom:1.4cqw;
+  position:absolute; top:2.2cqw; right:2.4cqw;
 }
 .sheet .code-badge{
-  display:inline-flex; align-items:baseline; gap:1.3cqw;
-  border:.34cqw solid #111; border-radius:1.5cqw;
-  padding:.9cqw 2.5cqw 1.1cqw;
+  position:relative;
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:.85cqw 2.1cqw 1cqw;
   line-height:1; white-space:nowrap;
 }
-.sheet .code-badge .code-label{ font-size:2.05cqw; font-weight:700; }
-.sheet .code-badge .code-num{ font-size:4.5cqw; font-weight:800; letter-spacing:.02em; }
+.sheet .code-badge .code-ring{
+  position:absolute; inset:0; width:100%; height:100%;
+  transform:rotate(-2deg);
+  pointer-events:none;
+}
+.sheet .code-badge .code-num{ position:relative; font-size:2.3cqw; font-weight:800; letter-spacing:.02em; }
 /* Full-page-width divider: breaks out of the sheet's side padding
    so the double rule touches both edges of the A4 page */
 .sheet .rule{
@@ -248,10 +262,9 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .sheet.no-cqw{ padding:2.686em 3.388em; }
 .sheet.no-cqw .mosque-name{ font-size:2.231em; }
 .sheet.no-cqw .mosque-addr{ margin-top:.331em; font-size:1.012em; }
-.sheet.no-cqw .code-row{ margin-bottom:.579em; }
-.sheet.no-cqw .code-badge{ gap:.537em; border-width:.14em; border-radius:.62em; padding:.372em 1.033em .455em; }
-.sheet.no-cqw .code-badge .code-label{ font-size:.847em; }
-.sheet.no-cqw .code-badge .code-num{ font-size:1.86em; }
+.sheet.no-cqw .code-row{ top:.909em; right:.992em; }
+.sheet.no-cqw .code-badge{ padding:.351em .868em .413em; }
+.sheet.no-cqw .code-badge .code-num{ font-size:.95em; }
 .sheet.no-cqw .rule{
   margin-top:.702em;
   margin-left:-3.388em;
