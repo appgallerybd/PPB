@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>প্রত্যয়ন পত্র বিল্ডার</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.maateen.me/solaiman-lipi/font.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- Toolbar -->
+      <div class="toolbar no-print">
+        <div class="lead">
+          <span class="dot" aria-hidden="true"></span>
+          <span>প্রত্যয়ন পত্র বিল্ডার<small>প্রয়োজনীয় তথ্য দিয়ে প্রত্যয়ন পত্র তৈরি করুন।</small></span>
+        </div>
+
+        <label class="switch">
+          <input type="checkbox" id="optHighlight" checked />
+          লাল হাইলাইট
+        </label>
+        <button class="btn" id="btnReset" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg>
+          রিসেট
+        </button>
+        <button class="btn primary" id="btnPrint" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+          প্রিন্ট / PDF
+        </button>
+      </div>
+
+      <div class="layout">
+
+        <!-- ============ FORM ============ -->
+        <form class="form-panel no-print" id="certForm" autocomplete="off">
+
+          <section class="card">
+            <h2><span class="no">১</span> মসজিদের তথ্য</h2>
+            <div class="grid2">
+              <div class="field full">
+                <label for="mosqueName">মসজিদের নাম</label>
+                <input id="mosqueName" type="text" />
+              </div>
+              <div class="field">
+                <label for="mosqueVillage">গ্রাম</label>
+                <input id="mosqueVillage" type="text" />
+              </div>
+              <div class="field">
+                <label for="mosquePost">ডাকঘর</label>
+                <input id="mosquePost" type="text" />
+              </div>
+              <div class="field">
+                <label for="mosqueUpazila">উপজেলা</label>
+                <input id="mosqueUpazila" type="text" />
+              </div>
+              <div class="field">
+                <label for="mosqueDistrict">জেলা</label>
+                <input id="mosqueDistrict" type="text" />
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2><span class="no">২</span> শিক্ষক / শিক্ষিকার তথ্য</h2>
+            <div class="grid2">
+              <div class="field full">
+                <label for="teacherName">শিক্ষক / শিক্ষিকার নাম</label>
+                <input id="teacherName" type="text" />
+              </div>
+              <div class="field full">
+                <label for="teacherGender">শিক্ষক না শিক্ষিকা</label>
+                <select id="teacherGender">
+                  <option value="শিক্ষক">পুরুষ — শিক্ষক</option>
+                  <option value="শিক্ষিকা">মহিলা — শিক্ষিকা</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fatherName">পিতার নাম</label>
+                <input id="fatherName" type="text" />
+              </div>
+              <div class="field">
+                <label for="motherName">মাতার নাম</label>
+                <input id="motherName" type="text" />
+              </div>
+              <div class="field">
+                <label for="teacherVillage">গ্রাম</label>
+                <input id="teacherVillage" type="text" />
+              </div>
+              <div class="field">
+                <label for="teacherPost">ডাকঘর</label>
+                <input id="teacherPost" type="text" />
+              </div>
+              <div class="field">
+                <label for="teacherUpazila">উপজেলা</label>
+                <input id="teacherUpazila" type="text" />
+              </div>
+              <div class="field">
+                <label for="teacherDistrict">জেলা</label>
+                <input id="teacherDistrict" type="text" />
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2><span class="no">৩</span> কেন্দ্র ও প্রকল্পের তথ্য</h2>
+            <div class="grid2">
+              <div class="field">
+                <label for="phase">প্রকল্পের পর্যায়</label>
+                <input id="phase" type="text" />
+              </div>
+              <div class="field">
+                <label for="centerType">কেন্দ্রের ধরন</label>
+                <select id="centerType">
+                  <option value="সহজ কুরআন শিক্ষা">সহজ কুরআন শিক্ষা</option>
+                  <option value="প্রাক প্রাথমিক শিক্ষা">প্রাক প্রাথমিক শিক্ষা</option>
+                  <option value="বয়স্ক কুরআন শিক্ষা">বয়স্ক কুরআন শিক্ষা</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="centerCode">কেন্দ্র কোড</label>
+                <input id="centerCode" type="text" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="attendance">শিক্ষার্থীর উপস্থিতির হার (%)</label>
+                <input id="attendance" type="text" inputmode="numeric" />
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2><span class="no">৪</span> সময়কাল</h2>
+            <div class="grid2 keep2">
+              <div class="field">
+                <label for="startMonth">শুরুর মাস</label>
+                <select id="startMonth"></select>
+              </div>
+              <div class="field">
+                <label for="startYear">শুরুর বছর</label>
+                <input id="startYear" type="text" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="endMonth">শেষ মাস</label>
+                <select id="endMonth"></select>
+              </div>
+              <div class="field">
+                <label for="endYear">শেষ বছর</label>
+                <input id="endYear" type="text" inputmode="numeric" />
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2><span class="no">৫</span> স্বাক্ষরকারীর তথ্য</h2>
+            <div class="grid2">
+              <div class="field">
+                <label for="presidentName">সভাপতির নাম</label>
+                <input id="presidentName" type="text" />
+              </div>
+              <div class="field">
+                <label for="mobile">মোবাইল নম্বর</label>
+                <input id="mobile" type="tel" inputmode="tel" />
+              </div>
+            </div>
+          </section>
+
+        </form>
+
+        <!-- ============ PREVIEW ============ -->
+        <div class="preview-panel">
+          <div class="preview-head no-print">
+            <h2>লাইভ প্রিভিউ</h2>
+          </div>
+          <div class="stage">
+            <div class="sheet-scaler">
+              <div class="sheet" id="sheet" aria-label="প্রত্যয়নপত্রের প্রিভিউ">
+                <h1 class="mosque-name" data-out="mosqueName"></h1>
+                <p class="mosque-addr">গ্রাম: <span class="hl" data-out="mosqueVillage"></span>, ডাকঘর: <span class="hl" data-out="mosquePost"></span>, উপজেলা: <span data-out="mosqueUpazila"></span>, জেলা: <span data-out="mosqueDistrict"></span>।</p>
+                <div class="rule" aria-hidden="true"></div>
+
+                <div class="doc-title">প্রত্যয়নপত্র</div>
+
+                <p class="body indent">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, জনাব <span class="hl" data-out="teacherName"></span>, পিতাঃ <span class="hl" data-out="fatherName"></span>, মাতাঃ <span class="hl" data-out="motherName"></span>, গ্রাম: <span class="hl" data-out="teacherVillage"></span>, ডাকঘর: <span class="hl" data-out="teacherPost"></span>, উপজেলা: <span data-out="teacherUpazila"></span>, জেলা: <span data-out="teacherDistrict"></span>। তিনি <span class="b">ইসলামিক ফাউন্ডেশন</span> কর্তৃক পরিচালিত <span class="b">নৈতিকতা ও ধর্মীয় মূল্যবোধ উন্নয়নে মসজিদভিত্তিক শিশু ও গণশিক্ষা কার্যক্রম</span> (<span data-out="phase"></span>) প্রকল্পের <span class="hl" data-out="centerType"></span> কেন্দ্রের একজন নিয়মিত <span data-out="teacherGender"></span>, কেন্দ্র কোডঃ <span class="hl" data-out="centerCode" data-num="1"></span>। বর্তমানে কেন্দ্রটি সচল রয়েছে। তিনি <span class="b" id="periodTeach"></span> উক্ত কেন্দ্রে নিয়মিত পাঠদান করেছেন। অত্র শিক্ষা কেন্দ্রে শিক্ষার্থীর উপস্থিতির হার <span class="hl"><span data-out="attendance" data-num="1"></span>%</span> যা অত্যন্ত সন্তোষজনক।</p>
+
+                <p class="body indent">এমতাবস্থায়, তার <span class="b" id="periodPay"></span> সম্মানীভাতা প্রদানের জন্য বিশেষভাবে সুপারিশ করছি।</p>
+
+                <p class="body">আমি তাহার সার্বিক মঙ্গল কামনা করছি।</p>
+
+                <div class="sign">
+                  <p class="role">সভাপতি</p>
+                  <p class="hl" data-out="presidentName"></p>
+                  <p class="hl" data-out="mosqueName"></p>
+                  <p><span data-out="mosqueUpazila"></span>, <span data-out="mosqueDistrict"></span>।</p>
+                  <p>মোবাইল নংঃ <span class="hl" data-out="mobile" data-num="1"></span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <!-- script moved to script.js -->
+    <script src="script.js"></script>
+</body>
+</html>
