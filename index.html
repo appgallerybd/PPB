@@ -15,8 +15,7 @@
   <body>
     <div class="wrap">
 
-      <!-- Toolbar + view tabs -->
-      <div class="topbar">
+      <!-- Toolbar + round preview button -->
       <div class="toolbar no-print">
         <div class="lead">
           <span class="dot" aria-hidden="true"></span>
@@ -31,51 +30,49 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg>
           রিসেট
         </button>
-        <button class="btn primary" id="btnPrint" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
-          প্রিন্ট - PDF
+        <button class="btn primary icon-pair" id="btnPrint" type="button" aria-label="প্রিন্ট - PDF" title="প্রিন্ট - PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          <span class="icon-sep" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><text x="12" y="17.6" text-anchor="middle" font-size="5.2" font-weight="700" fill="currentColor" stroke="none" letter-spacing=".2">PDF</text></svg>
         </button>
       </div>
 
-      <div class="tabs no-print" role="tablist" aria-label="এডিটর ও প্রিভিউ ট্যাব">
-        <button class="tab-btn active" id="tabEditor" type="button" role="tab" aria-selected="true" aria-controls="certForm" data-tab="editor">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-          এডিটর
+      <div class="preview-fab-wrap no-print">
+        <button class="preview-fab" id="btnPreviewToggle" type="button" aria-pressed="false" aria-expanded="false" aria-controls="previewPanel" aria-label="প্রিভিউ দেখুন" title="প্রিভিউ">
+          <!-- Premium eye: layered iris with highlight + lash detail -->
+          <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.3 12.15a1 1 0 0 1 0-.3C3.6 7.9 7.4 4.9 12 4.9s8.4 3 9.7 6.95a1 1 0 0 1 0 .3C20.4 16.1 16.6 19.1 12 19.1s-8.4-3-9.7-6.95Z"/><circle cx="12" cy="12" r="3.35" fill="currentColor" stroke="none" opacity=".96"/><circle cx="12" cy="12" r="1.55" fill="#12365e" stroke="none" opacity=".28"/><circle cx="13.15" cy="10.75" r=".95" fill="#fff" stroke="none"/><path d="M12 4.9V3.6M5.8 6.2 4.9 5M18.2 6.2l.9-1.2" opacity=".9"/></svg>
+          <!-- Premium editor: fountain-pen style pencil with nib, band and underline flourish -->
+          <svg class="icon-editor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 20.2H21"/><path d="M16.9 3.55a2.05 2.05 0 0 1 2.9 0l.65.65a2.05 2.05 0 0 1 0 2.9L8.15 19.4a2 2 0 0 1-.78.47l-3.1.9a.65.65 0 0 1-.82-.82l.9-3.1a2 2 0 0 1 .47-.78L16.9 3.55Z" fill="currentColor" fill-opacity=".14"/><path d="m15.2 5.25 3.55 3.55"/><path d="M7.1 14.6l1.9 1.9" opacity=".85"/><circle cx="6.35" cy="17.85" r=".55" fill="currentColor" stroke="none"/></svg>
         </button>
-        <button class="tab-btn" id="tabPreview" type="button" role="tab" aria-selected="false" aria-controls="previewPanel" data-tab="preview" tabindex="-1">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-          প্রিভিউ
-        </button>
-      </div>
       </div>
 
       <div class="layout">
 
         <!-- ============ FORM ============ -->
-        <form class="form-panel no-print" id="certForm" autocomplete="off" role="tabpanel" aria-labelledby="tabEditor">
+        <form class="form-panel no-print" id="certForm" autocomplete="off" aria-label="এডিটর">
 
           <section class="card">
             <h2><span class="no">১</span> মসজিদের তথ্য</h2>
             <div class="grid2">
               <div class="field full">
                 <label for="mosqueName">মসজিদের নাম</label>
-                <input id="mosqueName" type="text" />
+                <input id="mosqueName" type="text" placeholder="লোহাগড়া বাইতুন নূর জামে মসজিদ" />
               </div>
               <div class="field">
                 <label for="mosqueVillage">গ্রাম</label>
-                <input id="mosqueVillage" type="text" />
+                <input id="mosqueVillage" type="text" placeholder="লক্ষিপাশা" />
               </div>
               <div class="field">
                 <label for="mosquePost">ডাকঘর</label>
-                <input id="mosquePost" type="text" />
+                <input id="mosquePost" type="text" placeholder="লক্ষিপাশা" />
               </div>
               <div class="field">
                 <label for="mosqueUpazila">উপজেলা</label>
-                <input id="mosqueUpazila" type="text" />
+                <input id="mosqueUpazila" type="text" placeholder="লোহাগড়া" />
               </div>
               <div class="field">
                 <label for="mosqueDistrict">জেলা</label>
-                <input id="mosqueDistrict" type="text" />
+                <input id="mosqueDistrict" type="text" placeholder="নড়াইল" />
               </div>
             </div>
           </section>
@@ -85,7 +82,7 @@
             <div class="grid2">
               <div class="field full">
                 <label for="teacherName">শিক্ষক / শিক্ষিকার নাম</label>
-                <input id="teacherName" type="text" />
+                <input id="teacherName" type="text" placeholder="মোঃ আব্দুল্লাহ বিশ্বাস" />
               </div>
               <div class="field full">
                 <label>শিক্ষক না শিক্ষিকা</label>
@@ -97,27 +94,27 @@
               </div>
               <div class="field">
                 <label for="fatherName">পিতার নাম</label>
-                <input id="fatherName" type="text" />
+                <input id="fatherName" type="text" placeholder="মোঃ ইবরাহীম বিশ্বাস" />
               </div>
               <div class="field">
                 <label for="motherName">মাতার নাম</label>
-                <input id="motherName" type="text" />
+                <input id="motherName" type="text" placeholder="মোছাঃ ফাতিমা সুলতানা" />
               </div>
               <div class="field">
                 <label for="teacherVillage">গ্রাম</label>
-                <input id="teacherVillage" type="text" />
+                <input id="teacherVillage" type="text" placeholder="লক্ষিপাশা" />
               </div>
               <div class="field">
                 <label for="teacherPost">ডাকঘর</label>
-                <input id="teacherPost" type="text" />
+                <input id="teacherPost" type="text" placeholder="লক্ষিপাশা" />
               </div>
               <div class="field">
                 <label for="teacherUpazila">উপজেলা</label>
-                <input id="teacherUpazila" type="text" />
+                <input id="teacherUpazila" type="text" placeholder="লোহাগড়া" />
               </div>
               <div class="field">
                 <label for="teacherDistrict">জেলা</label>
-                <input id="teacherDistrict" type="text" />
+                <input id="teacherDistrict" type="text" placeholder="নড়াইল" />
               </div>
             </div>
           </section>
@@ -127,7 +124,7 @@
             <div class="grid2">
               <div class="field">
                 <label for="phase">প্রকল্পের পর্যায়</label>
-                <input id="phase" type="text" />
+                <input id="phase" type="text" placeholder="৮ম পর্যায়" />
               </div>
               <div class="field">
                 <label for="centerType">কেন্দ্রের ধরন</label>
@@ -139,11 +136,11 @@
               </div>
               <div class="field">
                 <label for="centerCode">কেন্দ্র কোড</label>
-                <input id="centerCode" type="text" inputmode="numeric" />
+                <input id="centerCode" type="text" inputmode="numeric" placeholder="৪২৫" />
               </div>
               <div class="field">
                 <label for="attendance">শিক্ষার্থীর উপস্থিতির হার (%)</label>
-                <input id="attendance" type="text" inputmode="numeric" />
+                <input id="attendance" type="text" inputmode="numeric" placeholder="৯০" />
               </div>
             </div>
           </section>
@@ -164,7 +161,7 @@
               </div>
               <div class="field">
                 <label for="startYear" id="startYearLabel">শুরুর বছর</label>
-                <input id="startYear" type="text" inputmode="numeric" />
+                <input id="startYear" type="text" inputmode="numeric" placeholder="২০২৬" />
               </div>
               <div class="field end-field">
                 <label for="endMonth">শেষ মাস</label>
@@ -172,7 +169,7 @@
               </div>
               <div class="field end-field">
                 <label for="endYear">শেষ বছর</label>
-                <input id="endYear" type="text" inputmode="numeric" />
+                <input id="endYear" type="text" inputmode="numeric" placeholder="২০২৬" />
               </div>
             </div>
           </section>
@@ -182,11 +179,11 @@
             <div class="grid2">
               <div class="field">
                 <label for="presidentName">সভাপতির নাম</label>
-                <input id="presidentName" type="text" />
+                <input id="presidentName" type="text" placeholder="জনাব আব্দুর রহমান" />
               </div>
               <div class="field">
                 <label for="mobile">মোবাইল নম্বর</label>
-                <input id="mobile" type="tel" inputmode="tel" />
+                <input id="mobile" type="tel" inputmode="tel" placeholder="০১২৩৪৫৬৭৮৯০" />
               </div>
             </div>
           </section>
@@ -194,12 +191,12 @@
         </form>
 
         <!-- ============ PREVIEW ============ -->
-        <div class="preview-panel" id="previewPanel" role="tabpanel" aria-labelledby="tabPreview" hidden>
+        <div class="preview-panel" id="previewPanel" aria-label="প্রত্যয়নপত্রের প্রিভিউ" hidden>
           <div class="stage">
             <div class="sheet-scaler">
               <div class="sheet" id="sheet" aria-label="প্রত্যয়নপত্রের প্রিভিউ">
                 <h1 class="mosque-name" data-out="mosqueName"></h1>
-                <p class="mosque-addr">গ্রাম: <span class="hl" data-out="mosqueVillage"></span>, ডাকঘর: <span class="hl" data-out="mosquePost"></span>, উপজেলা: <span data-out="mosqueUpazila"></span>, জেলা: <span data-out="mosqueDistrict"></span>।</p>
+                <p class="mosque-addr"><span class="b">গ্রাম:</span> <span class="hl" data-out="mosqueVillage"></span>, <span class="b">ডাকঘর:</span> <span class="hl" data-out="mosquePost"></span>, <span class="b">উপজেলা:</span> <span data-out="mosqueUpazila"></span>, <span class="b">জেলা:</span> <span data-out="mosqueDistrict"></span>।</p>
                 <div class="rule" aria-hidden="true"></div>
 
                 <div class="doc-title">প্রত্যয়নপত্র</div>
@@ -208,7 +205,7 @@
 
                 <p class="body indent">এমতাবস্থায়, তার <span class="b" id="periodPay"></span> সম্মানীভাতা প্রদানের জন্য বিশেষভাবে সুপারিশ করছি।</p>
 
-                <p class="body">আমি তাহার সার্বিক মঙ্গল কামনা করছি।</p>
+                <p class="body indent">আমি তাহার সার্বিক মঙ্গল কামনা করছি।</p>
 
                 <div class="sign">
                   <p class="role">সভাপতি</p>
@@ -229,7 +226,7 @@
     <div class="modal-backdrop no-print" id="resetModal" hidden>
       <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="resetModalTitle" aria-describedby="resetModalDesc">
         <h3 id="resetModalTitle">রিসেট করবেন?</h3>
-        <p id="resetModalDesc">আপনার দেওয়া সব তথ্য মুছে যাবে এবং আবার স্যাম্পলের তথ্য বসবে।</p>
+        <p id="resetModalDesc">আপনার দেওয়া সব তথ্য মুছে যাবে এবং সব ঘর আবার খালি হয়ে যাবে।</p>
         <div class="modal-actions">
           <button class="btn" id="btnResetCancel" type="button">বাতিল</button>
           <button class="btn danger" id="btnResetConfirm" type="button">হ্যাঁ, রিসেট করুন</button>

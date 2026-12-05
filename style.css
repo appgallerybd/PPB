@@ -1,302 +1,347 @@
 :root{
-        color-scheme: dark;
-        --bg:#0a1526;
-        --panel:#12233f;
-        --panel-2:#0d1b31;
-        --ink:#e9eff9;
-        --ink-soft:#a9bcd6;
-        --line:#26436e;
-        --accent:#4a9eda;
-        --accent-ink:#ffffff;
-        --accent-soft:#1b3358;
-        --gold:#c9a24d;
-        --danger:#e0655c;
-        --field-bg:#0b1830;
-        --shadow:0 10px 30px rgba(2,6,16,.5);
-        --radius:14px;
-      }
-      *{ box-sizing:border-box; }
-      html{ -webkit-text-size-adjust:100%; }
-      html, body{ max-width:100%; overflow-x:hidden; }
-      body{
-        margin:0;
-        background:var(--bg);
-        color:var(--ink);
-        font-family:"SolaimanLipi", "Noto Serif Bengali", serif;
-        font-size:16px;
-        line-height:1.55;
-      }
-      button, select, input{ font-family:inherit; font-size:1rem; min-height:2.75rem; max-width:100%; }
-      button{ cursor:pointer; }
-      input, select{ -webkit-tap-highlight-color:transparent; }
+  color-scheme: dark;
+  --bg:#0a1526;
+  --panel:#12233f;
+  --panel-2:#0d1b31;
+  --ink:#e9eff9;
+  --ink-soft:#a9bcd6;
+  --line:#26436e;
+  --accent:#4a9eda;
+  --accent-ink:#ffffff;
+  --accent-soft:#1b3358;
+  --gold:#c9a24d;
+  --danger:#e0655c;
+  --field-bg:#0b1830;
+  --shadow:0 10px 30px rgba(2,6,16,.5);
+  --radius:14px;
+}
+*{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+html, body{ max-width:100%; overflow-x:hidden; }
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"SolaimanLipi", "Noto Serif Bengali", serif;
+  font-size:16px;
+  line-height:1.55;
+}
+button, select, input{ font-family:inherit; font-size:1rem; min-height:2.75rem; max-width:100%; }
+button{ cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+input, select{ -webkit-tap-highlight-color:transparent; }
 
-      .wrap{ max-width:1440px; margin:0 auto; padding:18px clamp(12px,2.5vw,28px) 40px; width:100%; }
+.wrap{ max-width:1440px; margin:0 auto; padding:18px clamp(12px,2.5vw,28px) 40px; width:100%; }
 
-      /* ---------- Top bar (toolbar + tabs, sticky) ---------- */
-      .topbar{
-        position:sticky; top:10px; z-index:40;
-        display:flex; flex-direction:column; gap:10px; margin-bottom:18px;
-      }
-      .toolbar{
-        display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center;
-        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
-        padding:12px 14px; box-shadow:var(--shadow);
-      }
+/* ---------- Top bar ---------- */
+/* Only the round preview button's row is sticky. The toolbar
+   scrolls away with the page, so on a phone the header never sits
+   on top of the content as a tall blank block while scrolling. */
+.toolbar{
+  display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center;
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:12px 14px; box-shadow:var(--shadow);
+  margin-bottom:10px;
+}
 
-      /* ---------- Tabs ---------- */
-      .tabs{
-        display:flex; gap:6px;
-        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
-        padding:6px; box-shadow:var(--shadow);
-      }
-      .tab-btn{
-        flex:1 1 0; display:inline-flex; align-items:center; justify-content:center; gap:8px;
-        border:1px solid transparent; background:transparent; color:var(--ink-soft);
-        border-radius:9px; padding:9px 12px; font-weight:700; font-size:1.02rem; min-height:2.9rem;
-      }
-      .tab-btn svg{ width:19px; height:19px; flex:none; }
-      .tab-btn:hover{ color:var(--ink); }
-      .tab-btn.active{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
-      .tab-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-      [hidden]{ display:none !important; }
-      .toolbar .lead{ font-weight:600; font-size:1.02rem; margin-right:auto; display:flex; align-items:center; gap:9px; }
-      .toolbar .lead .dot{ width:10px; height:10px; border-radius:50%; background:var(--accent); flex:none; }
-      .toolbar .lead small{ display:block; font-weight:400; color:var(--ink-soft); font-size:.82rem; }
+/* ---------- Round preview button (sticky) ---------- */
+/* Replaces the old tab bar: a slim sticky row under the toolbar
+   holds one round floating button at the top-right of the app.
+   The row itself is transparent, so while scrolling only the
+   round button stays visible at the top. */
+.preview-fab-wrap{
+  position:sticky; top:10px; z-index:40;
+  display:flex; justify-content:flex-end;
+  margin:0 2px 14px;
+  pointer-events:none;
+}
+.preview-fab{
+  pointer-events:auto;
+  width:60px; height:60px; min-height:60px; flex:none;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.28);
+  background:linear-gradient(145deg,#6bb6f2 0%, #4a9eda 38%, #2f7fc4 72%, #2568a8 100%);
+  color:var(--accent-ink);
+  box-shadow:0 10px 24px rgba(2,10,24,.55), 0 2px 8px rgba(74,158,218,.35), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 6px rgba(0,0,0,.18);
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:0;
+}
+.preview-fab svg{ width:27px; height:27px; flex:none; filter:drop-shadow(0 1px 1px rgba(0,0,0,.28)); }
+/* The icon tells the user where the next tap goes: the eye in
+   editor view (tap to preview), the pencil in preview view
+   (tap to go back to the editor). */
+.preview-fab .icon-editor{ display:none; }
+.preview-fab[aria-pressed="true"] .icon-eye{ display:none; }
+.preview-fab[aria-pressed="true"] .icon-editor{ display:block; }
+.preview-fab:hover{ filter:brightness(1.08); }
+.preview-fab:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.preview-fab[aria-pressed="true"]{ background:linear-gradient(145deg,#1e365e 0%, #162a4a 55%, #0f203c 100%); border-color:rgba(201,162,77,.55); color:#f3d98b; box-shadow:0 10px 24px rgba(2,10,24,.55), 0 2px 10px rgba(201,162,77,.18), inset 0 1px 0 rgba(255,255,255,.14), inset 0 -2px 6px rgba(0,0,0,.28); }
+[hidden]{ display:none !important; }
+.toolbar .lead{ font-weight:600; font-size:1.02rem; margin-right:auto; display:flex; align-items:center; gap:9px; }
+.toolbar .lead .dot{ width:10px; height:10px; border-radius:50%; background:var(--accent); flex:none; }
+.toolbar .lead small{ display:block; font-weight:400; color:var(--ink-soft); font-size:.82rem; }
 
-      .switch{ display:inline-flex; align-items:center; gap:9px; min-height:2.75rem; padding:4px 6px; cursor:pointer; user-select:none; font-weight:500; }
-      .switch input{
-        appearance:none; -webkit-appearance:none; margin:0; flex:none; cursor:pointer;
-        width:48px; height:28px; min-height:28px; border-radius:999px; background:var(--line);
-        position:relative; transition:background .18s; border:none;
-      }
-      .switch input::after{ content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:left .18s; }
-      .switch input:checked{ background:var(--accent); }
-      .switch input:checked::after{ left:23px; }
-      .switch input:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.switch{ display:inline-flex; align-items:center; gap:9px; min-height:2.75rem; padding:4px 6px; cursor:pointer; user-select:none; font-weight:500; }
+.switch input{
+  appearance:none; -webkit-appearance:none; margin:0; flex:none; cursor:pointer;
+  width:48px; height:28px; min-height:28px; border-radius:999px; background:var(--line);
+  position:relative; transition:background .18s; border:none;
+}
+.switch input::after{ content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:left .18s; }
+.switch input:checked{ background:var(--accent); }
+.switch input:checked::after{ left:23px; }
+.switch input:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
-      .btn{
-        border:1px solid var(--line); background:var(--panel-2); color:var(--ink);
-        border-radius:10px; padding:8px 16px; font-weight:600; display:inline-flex; align-items:center; gap:8px;
-      }
-      .btn:hover{ border-color:var(--accent); }
-      .btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
-      .btn.primary:hover{ filter:brightness(1.07); }
-      .btn svg{ width:18px; height:18px; flex:none; }
-      .btn.danger{ background:var(--danger); border-color:var(--danger); color:#ffffff; }
-      .btn.danger:hover{ filter:brightness(1.07); border-color:var(--danger); }
+.btn{
+  border:1px solid var(--line); background:var(--panel-2); color:var(--ink);
+  border-radius:10px; padding:8px 16px; font-weight:600; display:inline-flex; align-items:center; gap:8px;
+}
+.btn:hover{ border-color:var(--accent); }
+.btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.btn.primary:hover{ filter:brightness(1.07); }
+.btn svg{ width:18px; height:18px; flex:none; }
+.btn.icon-pair{ gap:12px; padding:8px 18px; }
+.btn.icon-pair svg{ width:23px; height:23px; }
+.btn.icon-pair .icon-sep{ width:1px; height:20px; background:rgba(255,255,255,.45); flex:none; }
+.btn.danger{ background:var(--danger); border-color:var(--danger); color:#ffffff; }
+.btn.danger:hover{ filter:brightness(1.07); border-color:var(--danger); }
 
-      /* ---------- Segmented toggle (শিক্ষক/শিক্ষিকা, সময়কালের ধরন) ---------- */
-      .seg{
-        display:flex; gap:6px;
-        background:var(--field-bg); border:1px solid var(--line); border-radius:10px; padding:5px;
-      }
-      .seg button{
-        flex:1 1 0; border:1px solid transparent; background:transparent; color:var(--ink-soft);
-        border-radius:7px; padding:7px 10px; font-weight:700; min-height:2.6rem;
-      }
-      .seg button:hover{ color:var(--ink); }
-      .seg button.active{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
-      .seg button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-      .field.seg-field{ margin-bottom:10px; }
+/* ---------- Segmented toggle (শিক্ষক/শিক্ষিকা, সময়কালের ধরন) ---------- */
+.seg{
+  display:flex; gap:6px;
+  background:var(--field-bg); border:1px solid var(--line); border-radius:10px; padding:5px;
+}
+.seg button{
+  flex:1 1 0; border:1px solid transparent; background:transparent; color:var(--ink-soft);
+  border-radius:7px; padding:7px 10px; font-weight:700; min-height:2.6rem;
+}
+.seg button:hover{ color:var(--ink); }
+.seg button.active{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.seg button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.field.seg-field{ margin-bottom:10px; }
 
-      /* ---------- Reset confirmation dialog ---------- */
-      .modal-backdrop{
-        position:fixed; inset:0; z-index:60;
-        background:rgba(3,8,18,.66);
-        display:flex; align-items:center; justify-content:center; padding:18px;
-      }
-      .modal{
-        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
-        box-shadow:var(--shadow); padding:20px; width:100%; max-width:420px;
-      }
-      .modal h3{ margin:0 0 8px; font-size:1.15rem; font-weight:700; }
-      .modal p{ margin:0 0 18px; color:var(--ink-soft); }
-      .modal-actions{ display:flex; gap:10px; flex-wrap:wrap; }
-      .modal-actions .btn{ flex:1 1 0; justify-content:center; white-space:nowrap; }
+/* ---------- Reset confirmation dialog ---------- */
+.modal-backdrop{
+  position:fixed; inset:0; z-index:60;
+  background:rgba(3,8,18,.66);
+  display:flex; align-items:center; justify-content:center; padding:18px;
+}
+.modal{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:20px; width:100%; max-width:420px;
+}
+.modal h3{ margin:0 0 8px; font-size:1.15rem; font-weight:700; }
+.modal p{ margin:0 0 18px; color:var(--ink-soft); }
+.modal-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+.modal-actions .btn{ flex:1 1 0; justify-content:center; white-space:nowrap; }
 
-      /* ---------- Layout (one panel at a time, chosen by the tabs) ---------- */
-      .layout{ display:block; }
+/* ---------- Layout (one panel at a time, chosen by the round preview button) ---------- */
+.layout{ display:block; }
 
-      /* ---------- Form ---------- */
-      .form-panel{ display:flex; flex-direction:column; gap:14px; max-width:660px; margin:0 auto; }
-      .card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); }
-      .card h2{ margin:0 0 12px; font-size:1.05rem; font-weight:700; color:var(--accent); display:flex; align-items:center; gap:8px; }
-      .card h2 .no{ background:var(--accent-soft); color:var(--accent); width:24px; height:24px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem; font-weight:700; flex:none; }
-      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-      .grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
-      @media (max-width:480px){ .grid3{ grid-template-columns:1fr 1fr; } }
-      .field{ display:flex; flex-direction:column; gap:4px; }
-      .field.full{ grid-column:1 / -1; }
-      .field label{ font-size:.88rem; font-weight:600; color:var(--ink-soft); }
-      .field input, .field select{
-        border:1px solid var(--line); background:var(--field-bg); color:var(--ink);
-        border-radius:9px; padding:8px 11px; width:100%;
-      }
-      .field input:focus, .field select:focus{ outline:2px solid var(--accent); outline-offset:0; border-color:var(--accent); }
+/* ---------- Form ---------- */
+.form-panel{ display:flex; flex-direction:column; gap:14px; max-width:660px; margin:0 auto; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); }
+.card h2{ margin:0 0 12px; font-size:1.05rem; font-weight:700; color:var(--accent); display:flex; align-items:center; gap:8px; }
+.card h2 .no{ background:var(--accent-soft); color:var(--accent); width:24px; height:24px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem; font-weight:700; flex:none; }
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+@media (max-width:480px){ .grid3{ grid-template-columns:1fr 1fr; } }
+.field{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+.field.full{ grid-column:1 / -1; }
+.field label{ font-size:.88rem; font-weight:600; color:var(--ink-soft); }
+.field input, .field select{
+  border:1px solid var(--line); background:var(--field-bg); color:var(--ink);
+  border-radius:9px; padding:8px 11px; width:100%;
+}
+.field input:focus, .field select:focus{ outline:2px solid var(--accent); outline-offset:0; border-color:var(--accent); }
+/* Guide text (placeholder): shows an example of what belongs in
+   the field, but it is not a value — it cannot be edited or cut,
+   and it disappears as soon as typing starts. */
+.field input::placeholder{ color:var(--ink-soft); opacity:.6; }
 
-      /* ---------- Preview ---------- */
-      .preview-panel{ max-width:940px; margin:0 auto; }
-      .stage{
-        background:
-          repeating-linear-gradient(45deg, rgba(140,175,225,.05) 0 14px, transparent 14px 28px),
-          var(--panel-2);
-        border:1px solid var(--line); border-radius:var(--radius);
-        padding:clamp(10px,2.5vw,26px); box-shadow:var(--shadow);
-      }
-      .sheet-scaler{ container-type:inline-size; max-width:820px; margin:0 auto; }
+/* ---------- Preview ---------- */
+.preview-panel{ max-width:940px; margin:0 auto; }
+.stage{
+  background:
+    repeating-linear-gradient(45deg, rgba(140,175,225,.05) 0 14px, transparent 14px 28px),
+    var(--panel-2);
+  border:1px solid var(--line); border-radius:var(--radius);
+  padding:clamp(10px,2.5vw,26px); box-shadow:var(--shadow);
+}
+.sheet-scaler{ container-type:inline-size; max-width:820px; margin:0 auto; }
 
-      /* ===== The A4 certificate ===== */
-      .sheet{
-        background:#ffffff; color:#111111;
-        width:100%; aspect-ratio:210 / 297;
-        padding:6.5cqw 8.2cqw;
-        box-shadow:0 14px 44px rgba(1,5,14,.55);
-        font-family:"SolaimanLipi", "Noto Serif Bengali", serif;
-        overflow:hidden;
-        -webkit-print-color-adjust:exact; print-color-adjust:exact;
-      }
-      .sheet .mosque-name{
-        margin:0; text-align:center; color:#e8112d; font-weight:800;
-        font-size:5.4cqw; line-height:1.25; letter-spacing:.01em;
-        white-space:nowrap;
-      }
-      .sheet .mosque-addr{
-        margin:.8cqw 0 0; text-align:center; font-size:2.45cqw; line-height:1.5; font-weight:600;
-      }
-      /* Full-page-width divider: breaks out of the sheet's side padding
-         so the double rule touches both edges of the A4 page */
-      .sheet .rule{
-        margin-top:1.7cqw;
-        margin-left:-8.2cqw;
-        margin-right:-8.2cqw;
-        width:calc(100% + 16.4cqw);
-        max-width:none;
-        border-top:.42cqw solid #111;
-        height:.85cqw;
-        border-bottom:.2cqw solid #111;
-      }
-      .sheet .doc-title{
-        margin:5.2cqw 0 3.4cqw; text-align:center; font-size:2.9cqw; font-weight:700;
-      }
-      .sheet p.body{
-        margin:0 0 2.6cqw; font-size:2.42cqw; line-height:1.95; text-align:justify; font-weight:500;
-      }
-      .sheet p.indent{ text-indent:6cqw; }
-      .sheet .b{ font-weight:800; }
-      .sheet .hl{ color:#e8112d; }
-      .sheet.no-hl .hl, .sheet.no-hl .mosque-name{ color:#111111; }
-      .sheet .sign{
-        margin-top:6.5cqw; margin-left:auto; width:44%;
-        text-align:center; font-size:2.42cqw; line-height:1.75; font-weight:400;
-      }
-      .sheet .sign .role{ font-weight:800; }
-      .sheet .sign p{ margin:0; }
-      /* President's name is bold, with a signature-sized blank gap
-         between the "সভাপতি" line above and the name below it;
-         every other line in the block stays regular weight. */
-      .sheet .sign .pres-name{ font-weight:800; margin-top:8cqw; }
+/* ===== The A4 certificate ===== */
+.sheet{
+  background:#ffffff; color:#111111;
+  width:100%; aspect-ratio:210 / 297;
+  padding:6.5cqw 8.2cqw;
+  box-shadow:0 14px 44px rgba(1,5,14,.55);
+  font-family:"SolaimanLipi", "Noto Serif Bengali", serif;
+  overflow:hidden;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+.sheet .mosque-name{
+  margin:0; text-align:center; color:#e8112d; font-weight:800;
+  font-size:5.4cqw; line-height:1.25; letter-spacing:.01em;
+  white-space:nowrap;
+}
+.sheet .mosque-addr{
+  margin:.8cqw 0 0; text-align:center; font-size:2.45cqw; line-height:1.5; font-weight:400;
+}
+/* Full-page-width divider: breaks out of the sheet's side padding
+   so the double rule touches both edges of the A4 page */
+.sheet .rule{
+  margin-top:1.7cqw;
+  margin-left:-8.2cqw;
+  margin-right:-8.2cqw;
+  width:calc(100% + 16.4cqw);
+  max-width:none;
+  border-top:.42cqw solid #111;
+  height:.85cqw;
+  border-bottom:.2cqw solid #111;
+}
+.sheet .doc-title{
+  margin:5.2cqw 0 3.4cqw; text-align:center; font-size:2.9cqw; font-weight:700;
+}
+.sheet p.body{
+  margin:0 0 2.6cqw; font-size:2.42cqw; line-height:1.95; text-align:justify; font-weight:500;
+}
+.sheet p.indent{ text-indent:6cqw; }
+.sheet .b{ font-weight:800; }
+.sheet .hl{ color:#e8112d; }
+.sheet.no-hl .hl, .sheet.no-hl .mosque-name{ color:#111111; }
+.sheet .sign{
+  margin-top:6.5cqw; margin-left:auto; width:44%;
+  text-align:center; font-size:2.42cqw; line-height:1.75; font-weight:400;
+}
+.sheet .sign .role{ font-weight:800; }
+.sheet .sign p{ margin:0; }
+/* President's name is bold, with a signature-sized blank gap
+   between the "সভাপতি" line above and the name below it;
+   every other line in the block stays regular weight. */
+.sheet .sign .pres-name{ font-weight:800; margin-top:8cqw; }
 
-      .toast{
-        position:fixed; left:50%; bottom:22px; transform:translate(-50%, 16px);
-        background:var(--accent); color:var(--accent-ink); font-weight:600;
-        padding:10px 20px; border-radius:999px; opacity:0; pointer-events:none; transition:.25s; z-index:50;
-        box-shadow:var(--shadow); font-size:.95rem;
-      }
-      .toast.show{ opacity:1; transform:translate(-50%,0); }
+/* ===== Fallback for browsers without container-query units =====
+   Older / weaker browsers (some in-app and legacy Android
+   browsers) do not understand cqw, so every size above would be
+   dropped and the sheet would collapse into a broken, mostly
+   blank page. When cqw is missing, JS adds .no-cqw to the sheet
+   and sets the sheet's font-size in pixels from its real width
+   (1em = 2.42% of the sheet width, the body-text size); every
+   size below is the same value as the cqw version, in em. */
+.sheet.no-cqw{ padding:2.686em 3.388em; }
+.sheet.no-cqw .mosque-name{ font-size:2.231em; }
+.sheet.no-cqw .mosque-addr{ margin-top:.331em; font-size:1.012em; }
+.sheet.no-cqw .rule{
+  margin-top:.702em;
+  margin-left:-3.388em;
+  margin-right:-3.388em;
+  width:calc(100% + 6.777em);
+  border-top-width:.174em;
+  height:.351em;
+  border-bottom-width:.083em;
+}
+.sheet.no-cqw .doc-title{ margin:2.149em 0 1.405em; font-size:1.198em; }
+.sheet.no-cqw p.body{ margin-bottom:1.074em; font-size:1em; }
+.sheet.no-cqw p.indent{ text-indent:2.479em; }
+.sheet.no-cqw .sign{ margin-top:2.686em; font-size:1em; }
+.sheet.no-cqw .sign .pres-name{ margin-top:3.306em; }
 
-      /* ---------- Tablet ---------- */
-      @media (max-width:1020px){
-        .stage{ padding:18px; }
-      }
+.toast{
+  position:fixed; left:50%; bottom:22px; transform:translate(-50%, 16px);
+  background:var(--accent); color:var(--accent-ink); font-weight:600;
+  padding:10px 20px; border-radius:999px; opacity:0; pointer-events:none; transition:.25s; z-index:50;
+  box-shadow:var(--shadow); font-size:.95rem;
+}
+.toast.show{ opacity:1; transform:translate(-50%,0); }
 
-      /* ---------- Mobile (phones) ---------- */
-      @media (max-width:680px){
-        .wrap{ padding:12px 10px 32px; }
-        .topbar{ gap:8px; margin-bottom:14px; }
-        .toolbar{
-          padding:12px;
-          gap:8px;
-          border-radius:12px;
-        }
-        .tabs{ border-radius:12px; }
-        .toolbar .lead{
-          flex:1 1 100%;
-          margin-right:0;
-          font-size:1rem;
-          line-height:1.35;
-          align-items:flex-start;
-        }
-        .toolbar .lead .dot{ margin-top:6px; }
-        .toolbar .lead small{ font-size:.8rem; line-height:1.45; margin-top:2px; }
-        .switch{
-          flex:1 1 calc(50% - 4px);
-          justify-content:space-between;
-          flex-direction:row-reverse;
-          background:var(--panel-2);
-          border:1px solid var(--line);
-          border-radius:10px;
-          padding:6px 10px;
-          font-size:.94rem;
-          min-width:0;
-        }
-        .toolbar .btn{
-          flex:1 1 calc(50% - 4px);
-          justify-content:center;
-          padding:10px 10px;
-          min-width:0;
-          white-space:nowrap;
-        }
-        .toolbar .btn.primary{ flex-basis:100%; padding:12px 10px; font-size:1.02rem; }
-        .topbar{ top:8px; }
+/* ---------- Tablet ---------- */
+@media (max-width:1020px){
+  .stage{ padding:18px; }
+}
 
-        .form-panel{ gap:12px; }
-        .card{ padding:14px 12px; border-radius:12px; }
-        .card h2{ font-size:1rem; margin-bottom:10px; }
-        .grid2{ gap:9px; }
-        .field label{ font-size:.86rem; }
-        .field input, .field select{ padding:10px 11px; border-radius:10px; }
+/* ---------- Mobile (phones) ---------- */
+@media (max-width:680px){
+  .wrap{ padding:12px 10px 32px; }
+  .toolbar{
+    padding:10px;
+    gap:8px;
+    border-radius:12px;
+    margin-bottom:8px;
+  }
+  .preview-fab-wrap{ top:6px; margin-bottom:12px; }
+  .preview-fab{ width:56px; height:56px; min-height:56px; }
+  .toolbar .btn, .switch{ min-height:2.6rem; }
+  .toolbar .lead{
+    flex:1 1 100%;
+    margin-right:0;
+    font-size:1rem;
+    line-height:1.35;
+    align-items:flex-start;
+  }
+  .toolbar .lead .dot{ margin-top:6px; }
+  .toolbar .lead small{ font-size:.8rem; line-height:1.45; margin-top:2px; }
+  .switch{
+    flex:1 1 calc(50% - 4px);
+    justify-content:space-between;
+    flex-direction:row-reverse;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:6px 10px;
+    font-size:.94rem;
+    min-width:0;
+  }
+  .toolbar .btn{
+    flex:1 1 calc(50% - 4px);
+    justify-content:center;
+    padding:10px 10px;
+    min-width:0;
+    white-space:nowrap;
+  }
+  .toolbar .btn.primary{ flex-basis:100%; padding:10px; font-size:1.02rem; }
 
-        .stage{ padding:10px 8px; border-radius:12px; }
-        .sheet-scaler{ max-width:100%; }
-        .sheet{ box-shadow:0 8px 26px rgba(1,5,14,.5); }
-        .toast{
-          left:12px; right:12px; bottom:calc(14px + env(safe-area-inset-bottom, 0px));
-          transform:translate(0, 12px); text-align:center; width:auto;
-        }
-        .toast.show{ transform:translate(0,0); }
-      }
+  .form-panel{ gap:12px; }
+  .card{ padding:14px 12px; border-radius:12px; }
+  .card h2{ font-size:1rem; margin-bottom:10px; }
+  .grid2{ gap:9px; }
+  .field label{ font-size:.86rem; }
+  .field input, .field select{ padding:10px 11px; border-radius:10px; }
 
-      /* ---------- Small phones ---------- */
-      @media (max-width:480px){
-        .grid2{ grid-template-columns:1fr; }
-        .grid2 .field{ grid-column:1 / -1; }
-        /* Keep month + year pairs side-by-side — they are short fields */
-        .card .grid2.keep2{ grid-template-columns:1fr 1fr; }
-        .card .grid2.keep2 .field{ grid-column:auto; }
-        .switch{ flex-basis:100%; }
-        .toolbar .btn{ flex-basis:calc(50% - 4px); }
-        .stage{ padding:8px 6px; }
-      }
-      @media (max-width:360px){
-        .toolbar .btn{ flex-basis:100%; }
-        .card .grid2.keep2{ grid-template-columns:1fr; }
-        .card .grid2.keep2 .field{ grid-column:1 / -1; }
-      }
+  .stage{ padding:10px 8px; border-radius:12px; }
+  .sheet-scaler{ max-width:100%; }
+  .sheet{ box-shadow:0 8px 26px rgba(1,5,14,.5); }
+  .toast{
+    left:12px; right:12px; bottom:calc(14px + env(safe-area-inset-bottom, 0px));
+    transform:translate(0, 12px); text-align:center; width:auto;
+  }
+  .toast.show{ transform:translate(0,0); }
+}
 
-      @media (prefers-reduced-motion: reduce){
-        .switch input, .switch input::after, .toast{ transition:none; }
-      }
+/* ---------- Small phones ---------- */
+@media (max-width:480px){
+  /* Keep the two-column field pairs on phones too: stacking every
+     field into one column made the form extremely long, so the
+     page felt broken under the old sticky header. Short fields
+     (গ্রাম, ডাকঘর, উপজেলা, জেলা, মাস, বছর) fit side by side. */
+  .grid2{ grid-template-columns:1fr 1fr; gap:8px; }
+  .field input, .field select{ padding:9px 9px; }
+  .stage{ padding:8px 6px; }
+}
 
-      /* ---------- Print: only the certificate ---------- */
-      @page{ size:A4; margin:0; }
-      @media print{
-        body{ background:#ffffff !important; }
-        .no-print{ display:none !important; }
-        .wrap{ max-width:none; padding:0; margin:0; }
-        .layout{ display:block; }
-        .preview-panel{ display:block !important; }
-        .stage{ background:none; border:none; box-shadow:none; padding:0; border-radius:0; }
-        .sheet-scaler{ max-width:none; width:210mm; }
-        .sheet{ width:210mm; height:297mm; aspect-ratio:auto; box-shadow:none; }
-        .sheet .rule{ margin-left:-8.2cqw; margin-right:-8.2cqw; width:calc(100% + 16.4cqw); }
-      }
+@media (prefers-reduced-motion: reduce){
+  .switch input, .switch input::after, .toast{ transition:none; }
+}
+
+/* ---------- Print: only the certificate ---------- */
+@page{ size:A4; margin:0; }
+@media print{
+  body{ background:#ffffff !important; }
+  .no-print{ display:none !important; }
+  .wrap{ max-width:none; padding:0; margin:0; }
+  .layout{ display:block; }
+  .preview-panel{ display:block !important; }
+  .stage{ background:none; border:none; box-shadow:none; padding:0; border-radius:0; }
+  .sheet-scaler{ max-width:none; width:210mm; }
+  .sheet{ width:210mm; height:297mm; aspect-ratio:auto; box-shadow:none; }
+  .sheet .rule{ margin-left:-8.2cqw; margin-right:-8.2cqw; width:calc(100% + 16.4cqw); }
+}
