@@ -187,6 +187,23 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .sheet .mosque-addr{
   margin:.8cqw 0 0; text-align:center; font-size:2.45cqw; line-height:1.5; font-weight:400;
 }
+/* Centre code stamp: sits at the very top-right corner of the
+   page, above the mosque name, so the code is the first thing
+   the eye lands on. A thick border frames it like a stamp;
+   the number itself is large and bold (and follows the red
+   highlight toggle through the .hl class, like the code in
+   the body text). */
+.sheet .code-row{
+  display:flex; justify-content:flex-end; margin-bottom:1.4cqw;
+}
+.sheet .code-badge{
+  display:inline-flex; align-items:baseline; gap:1.3cqw;
+  border:.34cqw solid #111; border-radius:1.5cqw;
+  padding:.9cqw 2.5cqw 1.1cqw;
+  line-height:1; white-space:nowrap;
+}
+.sheet .code-badge .code-label{ font-size:2.05cqw; font-weight:700; }
+.sheet .code-badge .code-num{ font-size:4.5cqw; font-weight:800; letter-spacing:.02em; }
 /* Full-page-width divider: breaks out of the sheet's side padding
    so the double rule touches both edges of the A4 page */
 .sheet .rule{
@@ -231,6 +248,10 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .sheet.no-cqw{ padding:2.686em 3.388em; }
 .sheet.no-cqw .mosque-name{ font-size:2.231em; }
 .sheet.no-cqw .mosque-addr{ margin-top:.331em; font-size:1.012em; }
+.sheet.no-cqw .code-row{ margin-bottom:.579em; }
+.sheet.no-cqw .code-badge{ gap:.537em; border-width:.14em; border-radius:.62em; padding:.372em 1.033em .455em; }
+.sheet.no-cqw .code-badge .code-label{ font-size:.847em; }
+.sheet.no-cqw .code-badge .code-num{ font-size:1.86em; }
 .sheet.no-cqw .rule{
   margin-top:.702em;
   margin-left:-3.388em;

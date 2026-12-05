@@ -139,7 +139,8 @@
       }
     }
     sheet.classList.toggle("no-hl", !optHighlight.checked);
-    document.title = "প্রত্যয়নপত্র — " + displayVal(v, "teacherName");
+    // The tab title always stays "প্রত্যয়ন পত্র বিল্ডার" (the
+    // static <title> in the head) — it is never rewritten here.
     for (var gi = 0; gi < genderBtns.length; gi++) {
       genderBtns[gi].classList.toggle("active", genderBtns[gi].getAttribute("data-gender") === v.teacherGender);
     }
@@ -153,10 +154,46 @@
     toastTimer = setTimeout(function () { toast.classList.remove("show"); }, ms || 2200);
   }
 
-  form.addEventListener("input", render);
-  form.addEventListener("change", render);
+  // ---- Browser save (GitHub Pages version): everything the user
+  // types or selects is auto-saved to localStorage in their own
+  // browser — nothing is sent to any server. On the next visit, even
+  // after a refresh or closing and reopening the browser/tab, the
+  // saved values are restored into the form and the preview, so the
+  // user only has to change the month to make a new certificate.
+  // Reset (after its confirmation) also clears the saved data. ----
+  var STORAGE_KEY = "ppb-form-v1";
+  function saveForm() {
+    try {
+      var data = currentValues();
+      data.periodMode = periodMode;
+      data.highlight = optHighlight.checked;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) { /* storage unavailable (private mode etc.) — the form still works, it just will not persist */ }
+  }
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== "object") return null;
+      var out = {};
+      Object.keys(DEFAULTS).forEach(function (key) {
+        if (typeof d[key] === "string") out[key] = d[key];
+      });
+      out._periodMode = (d.periodMode === "single" || d.periodMode === "range") ? d.periodMode : null;
+      out._highlight = (typeof d.highlight === "boolean") ? d.highlight : null;
+      return out;
+    } catch (e) { return null; }
+  }
+  function clearSaved() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+  function renderAndSave() { render(); saveForm(); }
+
+  form.addEventListener("input", renderAndSave);
+  form.addEventListener("change", renderAndSave);
   form.addEventListener("submit", function (e) { e.preventDefault(); });
-  optHighlight.addEventListener("change", render);
+  optHighlight.addEventListener("change", renderAndSave);
 
   // ---- View switching: the round button at the top toggles
   // between the editor (form) and the preview (certificate).
@@ -253,7 +290,7 @@
   for (var gb = 0; gb < genderBtns.length; gb++) {
     genderBtns[gb].addEventListener("click", function () {
       document.getElementById("teacherGender").value = this.getAttribute("data-gender");
-      render();
+      renderAndSave();
     });
   }
 
@@ -278,6 +315,7 @@
   for (var mb = 0; mb < modeBtns.length; mb++) {
     modeBtns[mb].addEventListener("click", function () {
       setPeriodMode(this.getAttribute("data-mode"));
+      saveForm();
     });
   }
 
@@ -305,6 +343,7 @@
     fillForm(DEFAULTS);
     optHighlight.checked = true;
     setPeriodMode("range");
+    clearSaved();
     closeResetModal();
     showToast("সব তথ্য মুছে ফেলা হয়েছে");
   });
@@ -380,6 +419,24 @@
       });
   });
 
-  fillForm(DEFAULTS);
-  render();
+  // Startup: restore whatever the user saved in this browser on a
+  // previous visit; if nothing is saved yet, start from the empty
+  // defaults (the placeholders then show as guides).
+  var savedForm = loadSaved();
+  if (savedForm) {
+    var savedMode = savedForm._periodMode;
+    var savedHighlight = savedForm._highlight;
+    delete savedForm._periodMode;
+    delete savedForm._highlight;
+    var initialValues = {};
+    Object.keys(DEFAULTS).forEach(function (key) {
+      initialValues[key] = (savedForm[key] != null) ? savedForm[key] : DEFAULTS[key];
+    });
+    fillForm(initialValues);
+    if (savedHighlight !== null) optHighlight.checked = savedHighlight;
+    if (savedMode) setPeriodMode(savedMode); else render();
+  } else {
+    fillForm(DEFAULTS);
+    render();
+  }
 })();
