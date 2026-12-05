@@ -229,40 +229,14 @@
   });
   setTab("editor", false);
 
-  // ---- Top-right action dock: the round widget button in the
-  // header's top-right corner opens the pill bar beside it,
-  // which holds only the preview/editor toggle, the PDF button
-  // and the highlight toggle. Tapping the round button again,
-  // tapping anywhere outside the bar, or pressing Escape
-  // closes it. ----
-  var actionDock = document.getElementById("actionDock");
-  var widgetBtn = document.getElementById("btnWidget");
-  var dockBar = document.getElementById("dockBar");
-  function dockIsOpen() { return actionDock.classList.contains("open"); }
-  function setDock(open) {
-    actionDock.classList.toggle("open", open);
-    widgetBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    widgetBtn.setAttribute("aria-label", open ? "অপশন বন্ধ করুন" : "অপশন খুলুন");
-    // While the bar is masked shut its buttons are out of
-    // the tab order and hidden from assistive tech; opening
-    // the bar restores them.
-    dockBar.setAttribute("aria-hidden", open ? "false" : "true");
-    var barBtns = dockBar.querySelectorAll("button");
-    for (var bi = 0; bi < barBtns.length; bi++) {
-      barBtns[bi].tabIndex = open ? 0 : -1;
-    }
-  }
-  setDock(false);
-  widgetBtn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    setDock(!dockIsOpen());
-  });
-  dockBar.addEventListener("click", function (e) { e.stopPropagation(); });
-  document.addEventListener("click", function () {
-    if (dockIsOpen()) setDock(false);
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && dockIsOpen()) setDock(false);
+  // ---- Print: the printer icon in the action bar prints the
+  // certificate through the browser's print flow. The @media
+  // print stylesheet shows only the A4 sheet, whichever view
+  // is open, so printing works straight from the editor too. ----
+  var browserPrintBtn = document.getElementById("btnBrowserPrint");
+  browserPrintBtn.addEventListener("click", function () {
+    render();
+    window.print();
   });
 
   // ---- Highlight: the blue droplet icon in the dock bar toggles the
@@ -281,6 +255,31 @@
     renderAndSave();
   });
   syncHighlightBtn();
+
+  // ---- Font toggle: the typography icon at the pill's left
+  // end switches the certificate's font between Solaiman Lipi
+  // and Kalpurush, back and forth with each tap. It drives a
+  // class on the sheet itself, so the preview, the printout
+  // and the PDF all set in the chosen font. The button stays
+  // lit while Kalpurush is on, and its title names the font
+  // currently in use. ----
+  var fontBtn = document.getElementById("btnFontToggle");
+  var kalpurushOn = false;
+  function syncFontBtn() {
+    fontBtn.classList.toggle("active", kalpurushOn);
+    fontBtn.setAttribute("aria-pressed", kalpurushOn ? "true" : "false");
+    fontBtn.title = kalpurushOn ? "ফন্ট: কালপুরুষ" : "ফন্ট: সোলাইমান লিপি";
+  }
+  fontBtn.addEventListener("click", function () {
+    kalpurushOn = !kalpurushOn;
+    sheet.classList.toggle("font-kalpurush", kalpurushOn);
+    syncFontBtn();
+    // Letter widths differ between the fonts, so re-fit the
+    // one-line mosque name for the newly chosen font.
+    layoutSheet();
+    showToast(kalpurushOn ? "ফন্ট: কালপুরুষ" : "ফন্ট: সোলাইমান লিপি", 1800);
+  });
+  syncFontBtn();
 
   // ---- Mosque name: always one line. The name is measured with a
   // hidden twin span at the base size; if it is wider than the
@@ -385,6 +384,8 @@
       loads.push(document.fonts.load("800 40px \"SolaimanLipi\""));
       loads.push(document.fonts.load("600 20px \"SolaimanLipi\""));
       loads.push(document.fonts.load("500 20px \"SolaimanLipi\""));
+      loads.push(document.fonts.load("800 40px \"Kalpurush\""));
+      loads.push(document.fonts.load("500 20px \"Kalpurush\""));
     }
     return Promise.all(loads).then(function () {
       return document.fonts ? document.fonts.ready : null;
