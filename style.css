@@ -58,14 +58,14 @@ input, select{ -webkit-tap-highlight-color:transparent; }
   pointer-events:auto;
   width:60px; height:60px; min-height:60px; flex:none;
   border-radius:50%;
-  border:1px solid rgba(255,255,255,.28);
-  background:linear-gradient(145deg,#6bb6f2 0%, #4a9eda 38%, #2f7fc4 72%, #2568a8 100%);
+  border:1px solid rgba(255,255,255,.38);
+  background:linear-gradient(150deg,#7ec0f7 0%, #4a9eda 42%, #2b7ac0 78%, #1f639f 100%);
   color:var(--accent-ink);
-  box-shadow:0 10px 24px rgba(2,10,24,.55), 0 2px 8px rgba(74,158,218,.35), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 6px rgba(0,0,0,.18);
+  box-shadow:0 12px 28px rgba(2,10,24,.58), 0 3px 10px rgba(74,158,218,.38), inset 0 1px 1px rgba(255,255,255,.55), inset 0 -3px 8px rgba(0,0,0,.20), 0 0 0 4px rgba(74,158,218,.12);
   display:inline-flex; align-items:center; justify-content:center;
   padding:0;
 }
-.preview-fab svg{ width:27px; height:27px; flex:none; filter:drop-shadow(0 1px 1px rgba(0,0,0,.28)); }
+.preview-fab svg{ width:28px; height:28px; flex:none; filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.32)); }
 /* The icon tells the user where the next tap goes: the eye in
    editor view (tap to preview), the pencil in preview view
    (tap to go back to the editor). */
@@ -74,7 +74,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .preview-fab[aria-pressed="true"] .icon-editor{ display:block; }
 .preview-fab:hover{ filter:brightness(1.08); }
 .preview-fab:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-.preview-fab[aria-pressed="true"]{ background:linear-gradient(145deg,#1e365e 0%, #162a4a 55%, #0f203c 100%); border-color:rgba(201,162,77,.55); color:#f3d98b; box-shadow:0 10px 24px rgba(2,10,24,.55), 0 2px 10px rgba(201,162,77,.18), inset 0 1px 0 rgba(255,255,255,.14), inset 0 -2px 6px rgba(0,0,0,.28); }
+.preview-fab[aria-pressed="true"]{ background:linear-gradient(150deg,#2a4a73 0%, #1a3356 52%, #101f38 100%); border-color:rgba(227,192,106,.68); color:#f6dc8f; box-shadow:0 12px 28px rgba(2,10,24,.58), 0 3px 12px rgba(201,162,77,.22), inset 0 1px 1px rgba(255,255,255,.18), inset 0 -3px 8px rgba(0,0,0,.30), 0 0 0 4px rgba(201,162,77,.10); }
 [hidden]{ display:none !important; }
 .toolbar .lead{ font-weight:600; font-size:1.02rem; margin-right:auto; display:flex; align-items:center; gap:9px; }
 .toolbar .lead .dot{ width:10px; height:10px; border-radius:50%; background:var(--accent); flex:none; }
