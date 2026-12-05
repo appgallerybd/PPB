@@ -30,9 +30,12 @@
 
       <!-- Header: English title on the left, and at the right on
            wide screens (centred on phones) the action bar — one pill-shaped bar with a
-           rounded border holding five always-visible icons in
-           order: the font toggle, the preview/editor toggle, the
-           highlight toggle, the PDF button and the print button.
+           rounded border holding seven always-visible icons.
+           Counted from the right: share (far right), print, PDF,
+           highlight, editor, preview, and the font toggle at the
+           far left — i.e. left to right: font, preview, editor,
+           highlight, PDF, print, share. Every icon sits inside
+           its own circular border ring.
            The editor's fields follow right below, so the writing
            options are what the app opens on. -->
       <div class="toolbar no-print">
@@ -49,19 +52,25 @@
                    certificate's font, the next tap changes it back. -->
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><text x="7.4" y="16.4" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none">অ</text><path d="M13.6 6.4h5.6"/><path d="m17.2 4.2 2.2 2.2-2.2 2.2"/><path d="M19.2 17.6h-5.6"/><path d="m15.6 15.4-2.2 2.2 2.2 2.2"/></svg>
             </button>
-            <button class="dock-icon dock-toggle" id="btnPreviewToggle" type="button" aria-pressed="false" aria-expanded="false" aria-controls="previewPanel" aria-label="প্রিভিউ দেখুন" title="প্রিভিউ">
+            <button class="dock-icon" id="btnPreview" type="button" aria-pressed="false" aria-controls="previewPanel" aria-label="প্রিভিউ দেখুন" title="প্রিভিউ">
               <!-- Premium preview eye in art-line style: pure line work —
                    one confident almond outline, a fine inner upper-lid line
                    for depth, the iris as a clean circle and a solid pupil
                    dot. Nothing is filled or shaded, so the eye reads
-                   instantly and never blurs inside the small round button. -->
-              <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12C5 6.9 8.6 4.7 12 4.7s7 2.2 9.5 7.3c-2.5 5.1-6.1 7.3-9.5 7.3S5 17.1 2.5 12Z"/><path d="M5.1 9.9C6.9 7 9.3 5.6 12 5.6c2.7 0 5.1 1.4 6.9 4.3" stroke-width="1.2" opacity=".7"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>
+                   instantly and never blurs inside the small round button.
+                   Tapping it opens the preview; while the preview is open
+                   this button stays lit (see setTab in the script). -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12C5 6.9 8.6 4.7 12 4.7s7 2.2 9.5 7.3c-2.5 5.1-6.1 7.3-9.5 7.3S5 17.1 2.5 12Z"/><path d="M5.1 9.9C6.9 7 9.3 5.6 12 5.6c2.7 0 5.1 1.4 6.9 4.3" stroke-width="1.2" opacity=".7"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button class="dock-icon active" id="btnEditor" type="button" aria-pressed="true" aria-controls="certForm" aria-label="এডিটরে ফিরুন" title="এডিটর">
               <!-- Premium fountain pen (কলম) in art-line style: pure
                    line work — the classic nib outline with its
                    pointed tip, the round breather hole and the slit
                    running down to the tip, plus a fine inner curve
-                   for depth. Unmistakably a pen nib, never a pencil. -->
-              <svg class="icon-editor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.9c-3.5-3.2-5.4-6.1-5.4-9.6 0-3.8 2.2-6.6 5.4-8.5 3.2 1.9 5.4 4.7 5.4 8.5 0 3.5-1.9 6.4-5.4 9.6Z"/><path d="M8.5 7.4c1-1 2.2-1.5 3.5-1.5s2.5.5 3.5 1.5" stroke-width="1.2" opacity=".7"/><circle cx="12" cy="14.4" r="1.2"/><path d="M12 15.6v3.2"/></svg>
+                   for depth. Unmistakably a pen nib, never a pencil.
+                   Tapping it returns to the editor; while the editor
+                   is open this button stays lit. -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.9c-3.5-3.2-5.4-6.1-5.4-9.6 0-3.8 2.2-6.6 5.4-8.5 3.2 1.9 5.4 4.7 5.4 8.5 0 3.5-1.9 6.4-5.4 9.6Z"/><path d="M8.5 7.4c1-1 2.2-1.5 3.5-1.5s2.5.5 3.5 1.5" stroke-width="1.2" opacity=".7"/><circle cx="12" cy="14.4" r="1.2"/><path d="M12 15.6v3.2"/></svg>
             </button>
             <button class="dock-icon active" id="btnHighlight" type="button" aria-pressed="true" aria-label="নীল হাইলাইট" title="নীল হাইলাইট">
               <!-- A droplet filled with the Facebook blue itself, so
@@ -83,6 +92,13 @@
                    icons: the printer body with its paper sheet
                    feeding out below. -->
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3.8h10V8"/><path d="M7 17.2H4.6A1.6 1.6 0 0 1 3 15.6V9.8A1.8 1.8 0 0 1 4.8 8h14.4A1.8 1.8 0 0 1 21 9.8v5.8a1.6 1.6 0 0 1-1.6 1.6H17"/><rect x="7" y="14.6" width="10" height="6.4" rx=".6"/><circle cx="17.9" cy="11.2" r=".4" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button class="dock-icon" id="btnShare" type="button" aria-label="PDF শেয়ার করুন" title="PDF শেয়ার করুন">
+              <!-- Premium share icon in the same art-line style as
+                   the pill's other icons: three open nodes joined by
+                   fine connecting lines — the classic share-nodes
+                   mark, instantly readable at this size. -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.7"/><circle cx="17.6" cy="5.4" r="2.7"/><circle cx="17.6" cy="18.6" r="2.7"/><path d="m8.4 10.7 6.6-3.9"/><path d="m8.4 13.3 6.6 3.9"/></svg>
             </button>
           </div>
           <!-- The highlight state itself: the marker button in the

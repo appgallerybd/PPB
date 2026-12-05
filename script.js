@@ -191,26 +191,27 @@
   form.addEventListener("submit", function (e) { e.preventDefault(); });
   optHighlight.addEventListener("change", renderAndSave);
 
-  // ---- View switching: the preview/editor toggle in the dock
-  // bar switches between the editor (form) and the preview
-  // (certificate).
+  // ---- View switching: two separate buttons in the dock bar
+  // switch between the editor (form) and the preview
+  // (certificate): the eye button opens the preview, the
+  // fountain-pen button returns to the editor.
   // One panel is visible at a time; the editor is the default.
-  // The button shows only an icon, never text: the eye in
-  // editor view, and the pencil (editor) icon while the
-  // preview is open — so the icon always shows where the
-  // next tap leads. aria-pressed drives the icon swap in CSS. ----
+  // Whichever view is open keeps its own button lit (.active)
+  // with aria-pressed="true", so the current mode is always
+  // clear at a glance. ----
   var previewPanel = document.getElementById("previewPanel");
-  var previewToggle = document.getElementById("btnPreviewToggle");
+  var btnPreview = document.getElementById("btnPreview");
+  var btnEditor = document.getElementById("btnEditor");
   var activeTab = "editor";
   function setTab(name, focus) {
     activeTab = name;
     var isPreview = name === "preview";
     form.hidden = isPreview;
     previewPanel.hidden = !isPreview;
-    previewToggle.setAttribute("aria-pressed", isPreview ? "true" : "false");
-    previewToggle.setAttribute("aria-expanded", isPreview ? "true" : "false");
-    previewToggle.setAttribute("aria-label", isPreview ? "এডিটরে ফিরুন" : "প্রিভিউ দেখুন");
-    previewToggle.title = isPreview ? "এডিটর" : "প্রিভিউ";
+    btnPreview.classList.toggle("active", isPreview);
+    btnPreview.setAttribute("aria-pressed", isPreview ? "true" : "false");
+    btnEditor.classList.toggle("active", !isPreview);
+    btnEditor.setAttribute("aria-pressed", isPreview ? "false" : "true");
     if (isPreview) {
       render();
       // On a slow or old browser the sheet can be measured before
@@ -221,11 +222,14 @@
         requestAnimationFrame(function () { layoutSheet(); });
       }
     }
-    if (focus) previewToggle.focus();
+    if (focus) (isPreview ? btnPreview : btnEditor).focus();
     window.scrollTo(0, 0);
   }
-  previewToggle.addEventListener("click", function () {
-    setTab(activeTab === "editor" ? "preview" : "editor", false);
+  btnPreview.addEventListener("click", function () {
+    setTab("preview", false);
+  });
+  btnEditor.addEventListener("click", function () {
+    setTab("editor", false);
   });
   setTab("editor", false);
 
@@ -392,18 +396,23 @@
     });
   }
 
-  var btnPrint = document.getElementById("btnPrint");
-  btnPrint.addEventListener("click", function () {
-    if (btnPrint.disabled) return;
+  // Builds the certificate PDF exactly the way the download
+  // button always has — the white A4 sheet rendered with
+  // html2canvas and wrapped in a real PDF via jsPDF — and
+  // resolves with { pdf, fileName }, so both the download
+  // button and the share button work from this one render.
+  // On the এডিটর tab the preview panel is hidden, and a hidden
+  // sheet would render blank — hop to the প্রিভিউ tab just for
+  // the capture, then come back to the এডিটর tab, whichever
+  // way the build ends.
+  function buildPdf() {
     render();
-    btnPrint.disabled = true;
-    // On the এডিটর tab the preview panel is hidden, and a hidden
-    // sheet would render blank — hop to the প্রিভিউ tab just for
-    // the capture, then come back to the এডিটর tab.
     var backToEditor = previewPanel.hidden;
     if (backToEditor) setTab("preview", false);
-    showToast("PDF তৈরি হচ্ছে…", 8000);
-    ensureFontsReady()
+    function restoreTab() {
+      if (backToEditor) setTab("editor", false);
+    }
+    return ensureFontsReady()
       .then(function () {
         if (typeof html2canvas === "undefined" || !window.jspdf || !window.jspdf.jsPDF) {
           throw new Error("pdf libs unavailable");
@@ -432,7 +441,30 @@
         });
         pdf.addImage(imgData, "JPEG", 0, 0, 210, 297);
         var v = currentValues();
-        pdf.save("প্রত্যয়নপত্র-" + displayVal(v, "teacherName") + ".pdf");
+        return {
+          pdf: pdf,
+          fileName: "প্রত্যয়নপত্র-" + displayVal(v, "teacherName") + ".pdf"
+        };
+      })
+      .then(function (res) {
+        restoreTab();
+        return res;
+      }, function (err) {
+        restoreTab();
+        throw err;
+      });
+  }
+
+  // PDF download: one tap downloads the built PDF as a real
+  // .pdf file — no .html file, no print dialog.
+  var btnPrint = document.getElementById("btnPrint");
+  btnPrint.addEventListener("click", function () {
+    if (btnPrint.disabled) return;
+    btnPrint.disabled = true;
+    showToast("PDF তৈরি হচ্ছে…", 8000);
+    buildPdf()
+      .then(function (res) {
+        res.pdf.save(res.fileName);
         showToast("PDF ডাউনলোড হয়েছে", 2600);
       })
       .catch(function () {
@@ -440,7 +472,58 @@
       })
       .then(function () {
         btnPrint.disabled = false;
-        if (backToEditor) setTab("editor", false);
+      });
+  });
+
+  // ---- Share: the share-nodes icon in the dock bar builds the
+  // same PDF, then hands the file to the system share sheet
+  // through the Web Share API (WhatsApp and friends) when the
+  // browser can share files. Where file sharing is not
+  // supported, the PDF downloads instead, with a Bengali toast
+  // saying so. Cancelling the share sheet (AbortError) is not
+  // an error and shows nothing. While the PDF is being built
+  // and shared, the button shows a loading state and stays
+  // disabled, so a second tap cannot start it twice. ----
+  var btnShare = document.getElementById("btnShare");
+  btnShare.addEventListener("click", function () {
+    if (btnShare.disabled) return;
+    btnShare.disabled = true;
+    btnShare.classList.add("loading");
+    showToast("PDF তৈরি হচ্ছে…", 8000);
+    buildPdf()
+      .then(function (res) {
+        var file = null;
+        try {
+          file = new File([res.pdf.output("blob")], res.fileName, { type: "application/pdf" });
+        } catch (e) {
+          file = null;
+        }
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          return navigator.share({
+            files: [file],
+            title: "প্রত্যয়নপত্র",
+            text: "প্রত্যয়নপত্র (PDF)"
+          }).then(function () {
+            showToast("শেয়ার করা হয়েছে", 2200);
+          });
+        }
+        res.pdf.save(res.fileName);
+        showToast("এই ব্রাউজারে সরাসরি শেয়ার সাপোর্ট নেই — PDF ডাউনলোড করে দেওয়া হলো", 4200);
+        return null;
+      })
+      .catch(function (err) {
+        if (err && err.name === "AbortError") {
+          // The user closed the share sheet without sharing —
+          // not an error: just clear the progress toast.
+          clearTimeout(toastTimer);
+          toast.classList.remove("show");
+          return;
+        }
+        showToast("PDF তৈরি করা যায়নি — আবার চেষ্টা করুন", 3200);
+      })
+      .then(function () {
+        btnShare.disabled = false;
+        btnShare.classList.remove("loading");
       });
   });
 
