@@ -59,12 +59,6 @@
 *{ box-sizing:border-box; }
 html{ -webkit-text-size-adjust:100%; }
 html, body{ max-width:100%; overflow-x:hidden; }
-/* While the editor is open the page itself never scrolls:
-   each step is one screen, and the পরবর্তী button brings the
-   next screen in. The class is toggled by setTab — the
-   preview (a full A4 sheet) may still scroll when it needs
-   more room than the viewport gives it. */
-body.lock{ overflow:hidden; }
 body{
   margin:0;
   /* Soft Facebook-blue washes behind everything, so the
@@ -410,14 +404,14 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .toast.show{ opacity:1; transform:translate(-50%,0); }
 
 /* ---------- Splash screen ---------- */
-/* Shown once when the app opens, for three seconds: a
+/* Shown once when the app opens, for five seconds: a
    premium animated welcome on a deep Facebook-blue field —
    a glass award medallion, "Welcome to" in spaced capitals,
    "Certificate Builder" rising in word by word with a light
    shimmer sweeping across it, and the foundation's name
    below — over a thin progress line that fills across the
-   three seconds. Then the layer fades away to the editor's
-   first step. It is removed from the DOM once faded and
+   five seconds. Then the layer fades away to the editor.
+   It is removed from the DOM once faded and
    never appears in print or in the PDF. */
 .splash{
   position:fixed; inset:0; z-index:200; overflow:hidden;
@@ -485,7 +479,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 }
 .splash-bar span{
   display:block; height:100%; width:0; border-radius:999px; background:#ffffff;
-  animation:splash-fill 3s linear forwards;
+  animation:splash-fill 5s linear forwards;
 }
 @keyframes splash-rise{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:none; } }
 @keyframes splash-pop{ from{ opacity:0; transform:scale(.55); } to{ opacity:1; transform:scale(1); } }
@@ -493,76 +487,6 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 @keyframes splash-grow{ from{ opacity:0; transform:scaleX(0); } to{ opacity:1; transform:scaleX(1); } }
 @keyframes splash-shine{ from{ background-position:110% 0; } to{ background-position:-30% 0; } }
 @keyframes splash-fill{ from{ width:0; } to{ width:100%; } }
-
-/* ---------- Editor steps (wizard) ---------- */
-/* The editor's four steps are shown one at a time:
-   মসজিদের তথ্য first when the app opens, then শিক্ষক /
-   শিক্ষিকার তথ্য, then কেন্দ্র ও প্রকল্পের তথ্য and সময়কাল
-   together on one screen, and finally স্বাক্ষরকারীর তথ্য. The incoming step slides in from the
-   side it was approached from; the navigation row below
-   (পূর্ববর্তী / পরবর্তী ধাপ, progress dots and the step
-   count) moves between them, and on the last step the next
-   button opens the preview. */
-.form-panel .step{ display:none; }
-.form-panel .step.active{ display:block; animation:step-in .38s ease both; }
-.form-panel .step.active.back{ animation-name:step-in-back; }
-/* Step 3 holds two cards on one screen (কেন্দ্র ও প্রকল্পের
-   তথ্য and সময়কাল): when active it is a vertical stack
-   with the same gap the form uses between cards. */
-.form-panel .step-stack.active{ display:flex; flex-direction:column; gap:14px; }
-@keyframes step-in{ from{ opacity:0; transform:translateX(28px); } to{ opacity:1; transform:none; } }
-@keyframes step-in-back{ from{ opacity:0; transform:translateX(-28px); } to{ opacity:1; transform:none; } }
-.wiz-nav{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:auto; padding-top:14px; }
-.wiz-btn{
-  display:inline-flex; align-items:center; gap:8px;
-  border:1px solid var(--glass-border); background:var(--glass); color:var(--ink);
-  border-radius:999px; padding:10px 18px; font-weight:700; min-height:2.9rem;
-  box-shadow:var(--glass-shadow);
-  -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
-}
-.wiz-btn svg{ width:19px; height:19px; flex:none; }
-.wiz-btn:hover{ color:var(--accent); border-color:var(--accent); }
-.wiz-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-.wiz-btn.primary{ background:var(--accent); border-color:var(--accent); color:#ffffff; box-shadow:0 2px 8px rgba(24,119,242,.32); }
-.wiz-btn.primary:hover{ background:var(--accent-hover); border-color:var(--accent-hover); color:#ffffff; }
-/* On the first step there is nowhere to go back to: the
-   পূর্ববর্তী button stays in its place in the row (so the
-   dots stay centred) but is disabled and dimmed. */
-.wiz-btn:disabled{ opacity:.38; cursor:default; }
-.wiz-btn:disabled:hover{ color:var(--ink); border-color:var(--glass-border); }
-.wiz-meta{ display:flex; flex-direction:column; align-items:center; gap:6px; }
-.wiz-dots{ display:flex; align-items:center; gap:7px; }
-.wiz-dot{
-  width:9px; height:9px; min-height:9px; padding:0; border:none; border-radius:999px;
-  background:var(--line); cursor:pointer;
-  transition:width .3s ease, background-color .3s ease, opacity .3s ease;
-}
-.wiz-dot.done{ background:var(--accent); opacity:.45; }
-.wiz-dot.active{ width:26px; background:var(--accent); opacity:1; }
-.wiz-dot:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-.wiz-count{ font-size:.82rem; font-weight:600; color:var(--ink-soft); }
-
-/* Incomplete fields: a step cannot be left until every
-   field in it is filled. When the user tries to move on
-   with blanks left, each empty field is marked — red border
-   and ring, a soft red wash, and its label turns red — the
-   card gives a short shake, and a toast names what is
-   missing. The mark clears as soon as the field is filled. */
-.field input.invalid, .field select.invalid{
-  border-color:var(--danger);
-  background:rgba(228,30,63,.05);
-  box-shadow:0 0 0 3px rgba(228,30,63,.16);
-}
-.field:has(input.invalid) label, .field:has(select.invalid) label{ color:var(--danger); }
-.field:has(input.invalid) label svg, .field:has(select.invalid) label svg{ color:var(--danger); }
-.shake{ animation:wiz-shake .35s ease; }
-@keyframes wiz-shake{
-  0%,100%{ transform:translateX(0); }
-  20%{ transform:translateX(-7px); }
-  40%{ transform:translateX(6px); }
-  60%{ transform:translateX(-4px); }
-  80%{ transform:translateX(3px); }
-}
 
 /* ---------- Tablet ---------- */
 @media (max-width:1020px){
@@ -581,10 +505,14 @@ input, select{ -webkit-tap-highlight-color:transparent; }
     grid-template-columns:1fr;
   }
   .action-dock{ justify-self:center; }
-  /* On phones the pill's icons sit a little smaller and
-     closer together to stay on one row. */
-  .dock-bar{ gap:3px; }
-  .dock-icon{ width:40px; height:40px; min-height:40px; }
+  /* On phones the pill breathes: a little more padding
+     inside the glass bar and a comfortable gap between the
+     four rings, so the icons sit clear of each other instead
+     of squeezed together, while each ring stays a generous
+     touch target. The desktop pill is untouched. */
+  .dock-bar{ gap:6px; padding:6px; }
+  .dock-icon{ width:44px; height:44px; min-height:44px; }
+  .dock-icon svg{ width:23px; height:23px; }
   .toolbar .lead{
     margin-right:0;
     font-size:1rem;
@@ -595,9 +523,6 @@ input, select{ -webkit-tap-highlight-color:transparent; }
   .toolbar .lead small{ font-size:.8rem; line-height:1.45; margin-top:2px; }
 
   .form-panel{ gap:12px; }
-  .form-panel .step-stack.active{ gap:12px; }
-  .wiz-btn{ padding:9px 13px; font-size:.94rem; min-height:2.7rem; }
-  .wiz-count{ font-size:.78rem; }
   .card{ padding:14px 12px; border-radius:12px; }
   .card h2{ font-size:1rem; margin-bottom:10px; }
   .grid2{ gap:9px; }
@@ -616,8 +541,12 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 
 /* ---------- Small phones ---------- */
 @media (max-width:480px){
-  .dock-bar{ gap:2px; }
-  .dock-icon{ width:36px; height:36px; min-height:36px; }
+  /* Small phones keep the same breathing room — the four
+     rings shrink only slightly, never below a comfortable
+     touch size, and the gaps stay open. */
+  .dock-bar{ gap:5px; padding:5px; }
+  .dock-icon{ width:42px; height:42px; min-height:42px; }
+  .dock-icon svg{ width:22px; height:22px; }
   /* Keep the two-column field pairs on phones too: stacking every
      field into one column made the form extremely long, so the
      page felt broken under the old sticky header. Short fields
@@ -627,38 +556,13 @@ input, select{ -webkit-tap-highlight-color:transparent; }
   .stage{ padding:8px 6px; }
 }
 
-/* ---------- Short screens ---------- */
-/* The editor never scrolls, so on short viewports (small
-   phones, landscape, a short laptop window) the form
-   compacts — tighter cards, fields and buttons — until
-   every step fits the one screen it is shown on. */
-@media (max-height:760px){
-  .card{ padding:12px; }
-  .card h2{ margin-bottom:9px; font-size:1rem; }
-  .form-panel{ gap:10px; }
-  .form-panel .step-stack.active{ gap:10px; }
-  .field{ gap:3px; }
-  .field label{ font-size:.83rem; }
-  .field input, .field select{ padding:6px 10px; }
-  button, select, input{ min-height:2.45rem; }
-  .seg{ padding:4px; }
-  .seg button{ min-height:2.3rem; padding:5px 8px; }
-  .field.seg-field{ margin-bottom:7px; }
-  .wiz-nav{ padding-top:10px; }
-  .wiz-btn{ min-height:2.6rem; padding:8px 15px; }
-  .dock-icon{ min-height:40px; }
-}
-
 @media (prefers-reduced-motion: reduce){
   .toast{ transition:none; }
   .dock-icon.loading svg{ animation:none; }
-  .shake{ animation:none; }
   .splash{ transition:none; }
   .splash *, .splash-badge::after{ animation:none !important; }
   .splash-brand{ background-position:0 0; }
   .splash-bar span{ animation:none; width:100%; }
-  .form-panel .step.active{ animation:none; }
-  .wiz-dot{ transition:none; }
 }
 
 /* ---------- Print: only the certificate ---------- */

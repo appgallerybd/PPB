@@ -192,12 +192,6 @@
   form.addEventListener("submit", function (e) { e.preventDefault(); });
   optHighlight.addEventListener("change", renderAndSave);
 
-  // ---- View switching: two separate buttons in the dock bar
-  // switch between the editor (form) and the preview
-  // (certificate): the eye button opens the preview, the
-  // fountain-pen button returns to the editor.
-  // One panel is visible at a time; the editor is the default.
-  // Whichever view is open keeps its own button lit (.active)
   form.addEventListener("submit", function (e) { e.preventDefault(); });
 
   // ---- View switching: one toggle button in the dock bar
@@ -218,9 +212,6 @@
     var isPreview = name === "preview";
     form.hidden = isPreview;
     previewPanel.hidden = !isPreview;
-    // The editor is a no-scroll, one-screen-per-step flow;
-    // the preview may scroll when the A4 sheet needs room.
-    document.body.classList.toggle("lock", !isPreview);
     btnViewToggle.classList.toggle("active", isPreview);
     btnViewToggle.setAttribute("aria-pressed", isPreview ? "true" : "false");
     btnViewToggle.setAttribute("aria-label", isPreview ? "এডিটরে ফিরুন" : "প্রিভিউ দেখুন");
@@ -241,24 +232,7 @@
     window.scrollTo(0, 0);
   }
   btnViewToggle.addEventListener("click", function () {
-    if (activeTab === "preview") {
-      setTab("editor", false);
-      return;
-    }
-    // Opening the preview from the header follows the same
-    // rule as the wizard's পরবর্তী button: every step must
-    // be complete first. If anything is missing, stay in the
-    // editor, jump to the first incomplete step and mark
-    // what is left to fill.
-    for (var s = 0; s < stepCards.length; s++) {
-      var miss = validateStep(stepCards[s], true);
-      if (miss.length) {
-        showStep(s);
-        flagMissing(miss);
-        return;
-      }
-    }
-    setTab("preview", false);
+    setTab(activeTab === "preview" ? "editor" : "preview", false);
   });
   setTab("editor", false);
 
@@ -603,149 +577,10 @@
   }
   fitHeaderSpacer();
 
-  // ---- Editor steps (wizard): the form's four steps are
-  // shown one at a time — মসজিদের তথ্য first when the app
-  // opens, then শিক্ষক / শিক্ষিকার তথ্য, then কেন্দ্র ও
-  // প্রকল্পের তথ্য and সময়কাল together on one screen, and
-  // finally স্বাক্ষরকারীর তথ্য. The
-  // পূর্ববর্তী / পরবর্তী ধাপ buttons and the progress dots
-  // move between them; on the last step the next button
-  // becomes প্রিভিউ দেখুন and opens the preview. Every field
-  // stays in the same form throughout, so stepping back and
-  // forth never loses anything typed, and the render (which
-  // reads the live form) is unaffected. ----
-  var stepCards = form.querySelectorAll(".step");
-  var wizPrev = document.getElementById("wizPrev");
-  var wizNext = document.getElementById("wizNext");
-  var wizNextText = document.getElementById("wizNextText");
-  var wizNextArrow = document.getElementById("wizNextArrow");
-  var wizNextEye = document.getElementById("wizNextEye");
-  var wizCount = document.getElementById("wizCount");
-  var wizDots = document.getElementById("wizDots");
-  var stepIndex = 0;
-  var dotBtns = [];
-  for (var di = 0; di < stepCards.length; di++) {
-    (function (idx) {
-      var d = document.createElement("button");
-      d.type = "button";
-      d.className = "wiz-dot";
-      d.setAttribute("aria-label", "ধাপ " + toBn(idx + 1) + "-এ যান");
-      d.addEventListener("click", function () { goToStep(idx); });
-      wizDots.appendChild(d);
-      dotBtns.push(d);
-    })(di);
-  }
-  function showStep(idx) {
-    var dir = idx >= stepIndex ? 1 : -1;
-    stepIndex = Math.max(0, Math.min(stepCards.length - 1, idx));
-    for (var i = 0; i < stepCards.length; i++) {
-      var on = i === stepIndex;
-      stepCards[i].classList.toggle("active", on);
-      stepCards[i].classList.toggle("back", on && dir < 0);
-    }
-    for (var j = 0; j < dotBtns.length; j++) {
-      dotBtns[j].classList.toggle("active", j === stepIndex);
-      dotBtns[j].classList.toggle("done", j < stepIndex);
-    }
-    wizPrev.disabled = stepIndex === 0;
-    var isLast = stepIndex === stepCards.length - 1;
-    wizNextText.textContent = isLast ? "প্রিভিউ দেখুন" : "পরবর্তী ধাপ";
-    wizNextArrow.hidden = isLast;
-    wizNextEye.hidden = !isLast;
-    wizCount.textContent = "ধাপ " + toBn(stepIndex + 1) + " / " + toBn(stepCards.length);
-    window.scrollTo(0, 0);
-  }
-  wizPrev.addEventListener("click", function () { showStep(stepIndex - 1); });
-  wizNext.addEventListener("click", function () {
-    // No step may be left incomplete: if anything in the
-    // current step is still blank, stay on this screen, mark
-    // the empty fields and say what is missing.
-    var miss = validateStep(stepCards[stepIndex], true);
-    if (miss.length) {
-      flagMissing(miss);
-      return;
-    }
-    if (stepIndex === stepCards.length - 1) {
-      setTab("preview", false);
-    } else {
-      showStep(stepIndex + 1);
-    }
-  });
-  showStep(0);
-
-  // ---- Step validation: every visible field in a step
-  // must be filled before the user can move forward.
-  // Fields hidden by the single-month mode (the .end-field
-  // pair) are not required while hidden. With mark=true the
-  // empty fields get the .invalid highlight (and filled
-  // ones lose it); the return value is the list of empty
-  // fields, in form order. ----
-  function validateStep(step, mark) {
-    var missing = [];
-    var fields = step.querySelectorAll("input:not([type='hidden']), select, textarea");
-    for (var i = 0; i < fields.length; i++) {
-      var el = fields[i];
-      var endWrap = el.closest ? el.closest(".end-field") : null;
-      if (endWrap && endWrap.hidden) continue;
-      var val = el.value != null ? String(el.value).trim() : "";
-      if (val === "") {
-        missing.push(el);
-        if (mark) el.classList.add("invalid");
-      } else if (mark) {
-        el.classList.remove("invalid");
-      }
-    }
-    return missing;
-  }
-  function labelOf(el) {
-    var lab = el.id ? document.querySelector("label[for='" + el.id + "']") : null;
-    return lab ? lab.textContent.trim() : "";
-  }
-  // Tell the user exactly what is missing: a toast naming
-  // the blank fields, a shake of the current step, and
-  // focus on the first blank field.
-  function flagMissing(miss) {
-    var names = [];
-    for (var i = 0; i < miss.length; i++) {
-      var n = labelOf(miss[i]);
-      if (n) names.push(n);
-    }
-    showToast("সব তথ্য পূরণ করুন — বাকি আছে: " + names.join(", "), 4000);
-    var card = stepCards[stepIndex];
-    card.classList.remove("shake");
-    void card.offsetWidth;
-    card.classList.add("shake");
-    if (miss[0] && miss[0].focus) miss[0].focus();
-  }
-  // Forward jumps (progress dots) pass through the same
-  // gate: every step up to the target must be complete,
-  // otherwise the user lands on the first incomplete step
-  // with its blanks marked. Going back is always free.
-  function goToStep(idx) {
-    if (idx > stepIndex) {
-      for (var s = stepIndex; s < idx; s++) {
-        var miss = validateStep(stepCards[s], true);
-        if (miss.length) {
-          if (s !== stepIndex) showStep(s);
-          flagMissing(miss);
-          return;
-        }
-      }
-    }
-    showStep(idx);
-  }
-  // A field's red mark clears the moment it is filled.
-  form.addEventListener("input", function (e) {
-    var t = e.target;
-    if (t && t.classList && t.classList.contains("invalid") && String(t.value).trim() !== "") {
-      t.classList.remove("invalid");
-    }
-  });
-
   // ---- Splash screen: the welcome layer covers the app
-  // for three seconds while its animation plays, then fades
-  // out and is removed from the DOM, leaving the editor open
-  // on its first step. Tapping it dismisses it early. While
+  // for five seconds while its animation plays, then fades
+  // out and is removed from the DOM, leaving the editor open.
+  // Tapping it dismisses it early. While
   // it is up, the page behind it does not scroll. ----
   var splash = document.getElementById("splash");
   if (splash) {
@@ -761,7 +596,7 @@
       }, 700);
     };
     splash.addEventListener("click", hideSplash);
-    setTimeout(hideSplash, 3000);
+    setTimeout(hideSplash, 5000);
   }
 
   // Startup: restore whatever the user saved in this browser on a

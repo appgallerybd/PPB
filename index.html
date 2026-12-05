@@ -24,11 +24,11 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <!-- Splash screen: a three-second premium animated welcome
+    <!-- Splash screen: a five-second premium animated welcome
          shown when the app opens — "Welcome to" over an animated
          "Certificate Builder", with the foundation's name below —
-         then it fades away to the editor's first step (মসজিদের
-         তথ্য). The script removes it from the DOM after the fade;
+         then it fades away to the editor. The script removes it
+         from the DOM after the fade;
          it is excluded from print and PDF like the rest of the
          chrome. Tapping it dismisses it early. -->
     <div class="splash no-print" id="splash" role="img" aria-label="Welcome to Certificate Builder — Islamic Foundation, Lohagara, Narail">
@@ -112,7 +112,7 @@
         <!-- ============ FORM ============ -->
         <form class="form-panel no-print" id="certForm" autocomplete="off" aria-label="এডিটর">
 
-          <section class="card step">
+          <section class="card">
             <h2><span class="no">১</span> মসজিদের তথ্য</h2>
             <div class="grid2">
               <div class="field full">
@@ -138,7 +138,7 @@
             </div>
           </section>
 
-          <section class="card step">
+          <section class="card">
             <h2><span class="no">২</span> শিক্ষক / শিক্ষিকার তথ্য</h2>
             <div class="grid2">
               <div class="field full">
@@ -180,9 +180,8 @@
             </div>
           </section>
 
-          <!-- Step 3: কেন্দ্র ও প্রকল্পের তথ্য and সময়কাল share
-               one screen, as two cards in a single step. -->
-          <div class="step step-stack">
+          <!-- কেন্দ্র ও প্রকল্পের তথ্য and সময়কাল: two cards
+               in a row on the one scrolling page. -->
           <section class="card">
             <h2><span class="no">৩</span> কেন্দ্র ও প্রকল্পের তথ্য</h2>
             <div class="grid2">
@@ -237,9 +236,8 @@
               </div>
             </div>
           </section>
-          </div>
 
-          <section class="card step">
+          <section class="card">
             <h2><span class="no">৪</span> স্বাক্ষরকারীর তথ্য</h2>
             <div class="grid2">
               <div class="field">
@@ -252,26 +250,6 @@
               </div>
             </div>
           </section>
-
-          <!-- Step navigation: পূর্ববর্তী / পরবর্তী ধাপ move between
-               the editor's five step cards, with progress dots and
-               the step count between them. On the last step the
-               primary button becomes প্রিভিউ দেখুন and opens the
-               preview. The dots are built by the script. -->
-          <div class="wiz-nav">
-            <button type="button" class="wiz-btn" id="wizPrev" disabled>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>পূর্ববর্তী
-            </button>
-            <div class="wiz-meta">
-              <div class="wiz-dots" id="wizDots"></div>
-              <div class="wiz-count" id="wizCount" aria-live="polite"></div>
-            </div>
-            <button type="button" class="wiz-btn primary" id="wizNext">
-              <span id="wizNextText">পরবর্তী ধাপ</span>
-              <svg id="wizNextArrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              <svg id="wizNextEye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-          </div>
 
         </form>
 
