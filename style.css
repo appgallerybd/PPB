@@ -1,19 +1,46 @@
+/* Facebook brand theme: primary blue #1877F2 (hover #166FE5),
+   light surfaces white on #F0F2F5, ink #050505 / #65676B;
+   in dark mode Facebook's own dark surfaces #18191A / #242526
+   with the brighter dark-mode blue #2D88FF. */
 :root{
-  color-scheme: dark;
-  --bg:#0a1526;
-  --panel:#12233f;
-  --panel-2:#0d1b31;
-  --ink:#e9eff9;
-  --ink-soft:#a9bcd6;
-  --line:#26436e;
-  --accent:#4a9eda;
+  color-scheme: light dark;
+  --bg:#f0f2f5;
+  --panel:#ffffff;
+  --panel-2:#f0f2f5;
+  --ink:#050505;
+  --ink-soft:#65676b;
+  --line:#ced0d4;
+  --accent:#1877f2;
+  --accent-hover:#166fe5;
   --accent-ink:#ffffff;
-  --accent-soft:#1b3358;
-  --gold:#c9a24d;
-  --danger:#e0655c;
-  --field-bg:#0b1830;
-  --shadow:0 10px 30px rgba(2,6,16,.5);
+  --accent-soft:#e7f3ff;
+  --danger:#e41e3f;
+  --field-bg:#ffffff;
+  --seg-bg:#f0f2f5;
+  --stage-line:rgba(24,119,242,.06);
+  --backdrop:rgba(36,37,38,.55);
+  --shadow:0 2px 12px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.06);
+  --sheet-shadow:0 10px 34px rgba(0,0,0,.20);
   --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#18191a;
+    --panel:#242526;
+    --panel-2:#3a3b3c;
+    --ink:#e4e6eb;
+    --ink-soft:#b0b3b8;
+    --line:#3e4042;
+    --accent:#2d88ff;
+    --accent-hover:#4294ff;
+    --accent-soft:#263951;
+    --field-bg:#3a3b3c;
+    --seg-bg:#3a3b3c;
+    --stage-line:rgba(255,255,255,.05);
+    --backdrop:rgba(0,0,0,.62);
+    --shadow:0 2px 12px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.35);
+    --sheet-shadow:0 10px 34px rgba(0,0,0,.55);
+  }
 }
 *{ box-sizing:border-box; }
 html{ -webkit-text-size-adjust:100%; }
@@ -33,9 +60,11 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .wrap{ max-width:1440px; margin:0 auto; padding:18px clamp(12px,2.5vw,28px) 40px; width:100%; }
 
 /* ---------- Top bar ---------- */
-/* Only the round preview button's row is sticky. The toolbar
-   scrolls away with the page, so on a phone the header never sits
-   on top of the content as a tall blank block while scrolling. */
+/* The header bar leads the page: the app title in English on
+   the left, then the print/PDF button and the round preview
+   button at the top-right. It scrolls away with the page, so
+   on a phone the header never sits on top of the content as a
+   tall blank block while scrolling. */
 .toolbar{
   display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center;
   background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -43,29 +72,22 @@ input, select{ -webkit-tap-highlight-color:transparent; }
   margin-bottom:10px;
 }
 
-/* ---------- Round preview button (sticky) ---------- */
-/* Replaces the old tab bar: a slim sticky row under the toolbar
-   holds one round floating button at the top-right of the app.
-   The row itself is transparent, so while scrolling only the
-   round button stays visible at the top. */
-.preview-fab-wrap{
-  position:sticky; top:10px; z-index:40;
-  display:flex; justify-content:flex-end;
-  margin:0 2px 14px;
-  pointer-events:none;
-}
+/* ---------- Round preview button (top-right of the header) ---------- */
+/* The round button sits at the top-right end of the header bar.
+   The icon tells the user where the next tap goes: the eye in
+   editor view (tap to preview), the pencil in preview view
+   (tap to go back to the editor). */
 .preview-fab{
-  pointer-events:auto;
   width:60px; height:60px; min-height:60px; flex:none;
   border-radius:50%;
-  border:1px solid rgba(255,255,255,.38);
-  background:linear-gradient(150deg,#7ec0f7 0%, #4a9eda 42%, #2b7ac0 78%, #1f639f 100%);
+  border:1px solid rgba(255,255,255,.35);
+  background:linear-gradient(160deg,#4da3ff 0%, #1877f2 52%, #1464d2 100%);
   color:var(--accent-ink);
-  box-shadow:0 12px 28px rgba(2,10,24,.58), 0 3px 10px rgba(74,158,218,.38), inset 0 1px 1px rgba(255,255,255,.55), inset 0 -3px 8px rgba(0,0,0,.20), 0 0 0 4px rgba(74,158,218,.12);
+  box-shadow:0 10px 26px rgba(24,119,242,.42), 0 3px 10px rgba(24,119,242,.30), inset 0 1px 1px rgba(255,255,255,.55), inset 0 -3px 8px rgba(0,40,110,.28), 0 0 0 4px rgba(24,119,242,.14);
   display:inline-flex; align-items:center; justify-content:center;
   padding:0;
 }
-.preview-fab svg{ width:28px; height:28px; flex:none; filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.32)); }
+.preview-fab svg{ width:30px; height:30px; flex:none; filter:drop-shadow(0 1.5px 2px rgba(0,40,110,.30)); }
 /* The icon tells the user where the next tap goes: the eye in
    editor view (tap to preview), the pencil in preview view
    (tap to go back to the editor). */
@@ -74,8 +96,45 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .preview-fab[aria-pressed="true"] .icon-editor{ display:block; }
 .preview-fab:hover{ filter:brightness(1.08); }
 .preview-fab:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-.preview-fab[aria-pressed="true"]{ background:linear-gradient(150deg,#2a4a73 0%, #1a3356 52%, #101f38 100%); border-color:rgba(227,192,106,.68); color:#f6dc8f; box-shadow:0 12px 28px rgba(2,10,24,.58), 0 3px 12px rgba(201,162,77,.22), inset 0 1px 1px rgba(255,255,255,.18), inset 0 -3px 8px rgba(0,0,0,.30), 0 0 0 4px rgba(201,162,77,.10); }
+.preview-fab[aria-pressed="true"]{ background:linear-gradient(165deg,#ffffff 0%, #eef5ff 58%, #dbeafe 100%); border-color:rgba(24,119,242,.55); color:#1877f2; box-shadow:0 10px 26px rgba(0,0,0,.20), 0 3px 12px rgba(24,119,242,.28), inset 0 1px 1px rgba(255,255,255,.9), inset 0 -3px 8px rgba(24,119,242,.14), 0 0 0 4px rgba(24,119,242,.14); }
+.preview-fab[aria-pressed="true"] svg{ filter:drop-shadow(0 1.5px 2px rgba(24,119,242,.25)); }
 [hidden]{ display:none !important; }
+
+/* ---------- Left side widget ---------- */
+/* A small round button floats at the middle of the screen's
+   left edge. Tapping it opens a compact panel beside it that
+   holds the blue-highlight switch and the reset button, so the
+   header stays clean and the editor's fields lead the page. */
+.side-widget{
+  position:fixed; left:10px; top:50%; transform:translateY(-50%);
+  z-index:45;
+}
+.side-widget-btn{
+  width:50px; height:50px; min-height:50px; padding:0;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.35);
+  background:linear-gradient(160deg,#4da3ff 0%, #1877f2 52%, #1464d2 100%);
+  color:#ffffff;
+  box-shadow:0 8px 22px rgba(24,119,242,.40), 0 2px 8px rgba(24,119,242,.28), inset 0 1px 1px rgba(255,255,255,.55), inset 0 -3px 8px rgba(0,40,110,.28), 0 0 0 4px rgba(24,119,242,.12);
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.side-widget-btn svg{ width:24px; height:24px; flex:none; filter:drop-shadow(0 1.5px 2px rgba(0,40,110,.30)); }
+.side-widget-btn:hover{ filter:brightness(1.08); }
+.side-widget-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.side-panel{
+  position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%);
+  width:228px; max-width:calc(100vw - 84px);
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:14px;
+  display:flex; flex-direction:column; gap:10px;
+}
+.side-panel-title{ margin:0; font-weight:700; font-size:.95rem; color:var(--accent); }
+.side-panel .switch{
+  justify-content:space-between; flex-direction:row-reverse;
+  background:var(--panel-2); border:1px solid var(--line); border-radius:10px;
+  padding:6px 10px; width:100%;
+}
+.side-panel .btn{ justify-content:center; width:100%; }
 .toolbar .lead{ font-weight:600; font-size:1.02rem; margin-right:auto; display:flex; align-items:center; gap:9px; }
 .toolbar .lead .dot{ width:10px; height:10px; border-radius:50%; background:var(--accent); flex:none; }
 .toolbar .lead small{ display:block; font-weight:400; color:var(--ink-soft); font-size:.82rem; }
@@ -96,8 +155,8 @@ input, select{ -webkit-tap-highlight-color:transparent; }
   border-radius:10px; padding:8px 16px; font-weight:600; display:inline-flex; align-items:center; gap:8px;
 }
 .btn:hover{ border-color:var(--accent); }
-.btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
-.btn.primary:hover{ filter:brightness(1.07); }
+.btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); box-shadow:0 2px 8px rgba(24,119,242,.32); }
+.btn.primary:hover{ background:var(--accent-hover); border-color:var(--accent-hover); filter:none; }
 .btn svg{ width:18px; height:18px; flex:none; }
 .btn.icon-pair{ gap:12px; padding:8px 18px; }
 .btn.icon-pair svg{ width:23px; height:23px; }
@@ -108,7 +167,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 /* ---------- Segmented toggle (শিক্ষক/শিক্ষিকা, সময়কালের ধরন) ---------- */
 .seg{
   display:flex; gap:6px;
-  background:var(--field-bg); border:1px solid var(--line); border-radius:10px; padding:5px;
+  background:var(--seg-bg); border:1px solid var(--line); border-radius:10px; padding:5px;
 }
 .seg button{
   flex:1 1 0; border:1px solid transparent; background:transparent; color:var(--ink-soft);
@@ -122,7 +181,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 /* ---------- Reset confirmation dialog ---------- */
 .modal-backdrop{
   position:fixed; inset:0; z-index:60;
-  background:rgba(3,8,18,.66);
+  background:var(--backdrop);
   display:flex; align-items:center; justify-content:center; padding:18px;
 }
 .modal{
@@ -162,7 +221,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .preview-panel{ max-width:940px; margin:0 auto; }
 .stage{
   background:
-    repeating-linear-gradient(45deg, rgba(140,175,225,.05) 0 14px, transparent 14px 28px),
+    repeating-linear-gradient(45deg, var(--stage-line) 0 14px, transparent 14px 28px),
     var(--panel-2);
   border:1px solid var(--line); border-radius:var(--radius);
   padding:clamp(10px,2.5vw,26px); box-shadow:var(--shadow);
@@ -175,34 +234,30 @@ input, select{ -webkit-tap-highlight-color:transparent; }
   background:#ffffff; color:#111111;
   width:100%; aspect-ratio:210 / 297;
   padding:6.5cqw 8.2cqw;
-  box-shadow:0 14px 44px rgba(1,5,14,.55);
+  box-shadow:var(--sheet-shadow);
   font-family:"SolaimanLipi", "Noto Serif Bengali", serif;
   overflow:hidden;
   -webkit-print-color-adjust:exact; print-color-adjust:exact;
 }
 .sheet .mosque-name{
-  margin:0; text-align:center; color:#e8112d; font-weight:800;
+  margin:0; text-align:center; color:#1877f2; font-weight:800;
   font-size:5.4cqw; line-height:1.25; letter-spacing:.01em;
   white-space:nowrap;
 }
 .sheet .mosque-addr{
   margin:.8cqw 0 0; text-align:center; font-size:2.45cqw; line-height:1.5; font-weight:400;
 }
-/* Centre code stamp: pinned to the very top-right corner of
-   the page, showing only the number — no "কেন্দ্র কোড" label.
+/* Centre code stamp: pinned hard against the extreme
+   top-right corner of the page, showing only the number —
+   no "কেন্দ্র কোড" label and no border or ring around it:
+   the number sits bare in the corner.
    It is absolutely positioned, so it takes no space in the
    header flow and the mosque name keeps its exact place at
-   the top of the page. Around the number there is no box:
-   an inline SVG draws a hand-drawn-style open circle — a pen
-   stroke looped around the number whose two ends do not
-   quite meet, leaving a small gap at the upper right. Being
-   real DOM/SVG (not a background image), the ring renders
-   identically in the preview, in print, and in the
-   html2canvas PDF. The number is a balanced medium-small:
-   just under body-text size, but bold so it stays easy to
-   spot and read at a glance in the corner (and follows the
-   red highlight toggle through the .hl class, like the code
-   in the body text). */
+   the top of the page. The number is set a little larger
+   than body text and bold, so it stays easy to spot and read
+   at a glance in the corner (and follows the blue highlight
+   toggle through the .hl class, like the code in the body
+   text). */
 .sheet .code-row{
   position:absolute; top:1.1cqw; right:1.3cqw;
 }
@@ -212,12 +267,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
   padding:1.15cqw 2.8cqw 1.3cqw;
   line-height:1; white-space:nowrap;
 }
-.sheet .code-badge .code-ring{
-  position:absolute; inset:0; width:100%; height:100%;
-  transform:rotate(-2deg);
-  pointer-events:none;
-}
-.sheet .code-badge .code-num{ position:relative; font-size:2.9cqw; font-weight:800; letter-spacing:.02em; }
+.sheet .code-badge .code-num{ position:relative; font-size:3.3cqw; font-weight:800; letter-spacing:.02em; }
 /* Full-page-width divider: breaks out of the sheet's side padding
    so the double rule touches both edges of the A4 page */
 .sheet .rule{
@@ -238,7 +288,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 }
 .sheet p.indent{ text-indent:6cqw; }
 .sheet .b{ font-weight:800; }
-.sheet .hl{ color:#e8112d; }
+.sheet .hl{ color:#1877f2; }
 .sheet.no-hl .hl, .sheet.no-hl .mosque-name{ color:#111111; }
 .sheet .sign{
   margin-top:6.5cqw; margin-left:auto; width:44%;
@@ -264,7 +314,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .sheet.no-cqw .mosque-addr{ margin-top:.331em; font-size:1.012em; }
 .sheet.no-cqw .code-row{ top:.455em; right:.537em; }
 .sheet.no-cqw .code-badge{ padding:.475em 1.157em .537em; }
-.sheet.no-cqw .code-badge .code-num{ font-size:1.2em; }
+.sheet.no-cqw .code-badge .code-num{ font-size:1.364em; }
 .sheet.no-cqw .rule{
   margin-top:.702em;
   margin-left:-3.388em;
@@ -302,9 +352,10 @@ input, select{ -webkit-tap-highlight-color:transparent; }
     border-radius:12px;
     margin-bottom:8px;
   }
-  .preview-fab-wrap{ top:6px; margin-bottom:12px; }
   .preview-fab{ width:56px; height:56px; min-height:56px; }
-  .toolbar .btn, .switch{ min-height:2.6rem; }
+  .side-widget{ left:6px; }
+  .side-widget-btn{ width:46px; height:46px; min-height:46px; }
+  .toolbar .btn{ min-height:2.6rem; }
   .toolbar .lead{
     flex:1 1 100%;
     margin-right:0;
@@ -314,25 +365,14 @@ input, select{ -webkit-tap-highlight-color:transparent; }
   }
   .toolbar .lead .dot{ margin-top:6px; }
   .toolbar .lead small{ font-size:.8rem; line-height:1.45; margin-top:2px; }
-  .switch{
-    flex:1 1 calc(50% - 4px);
-    justify-content:space-between;
-    flex-direction:row-reverse;
-    background:var(--panel-2);
-    border:1px solid var(--line);
-    border-radius:10px;
-    padding:6px 10px;
-    font-size:.94rem;
-    min-width:0;
-  }
   .toolbar .btn{
-    flex:1 1 calc(50% - 4px);
+    flex:1 1 auto;
     justify-content:center;
     padding:10px 10px;
     min-width:0;
     white-space:nowrap;
   }
-  .toolbar .btn.primary{ flex-basis:100%; padding:10px; font-size:1.02rem; }
+  .toolbar .btn.primary{ padding:10px; font-size:1.02rem; }
 
   .form-panel{ gap:12px; }
   .card{ padding:14px 12px; border-radius:12px; }
@@ -343,7 +383,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 
   .stage{ padding:10px 8px; border-radius:12px; }
   .sheet-scaler{ max-width:100%; }
-  .sheet{ box-shadow:0 8px 26px rgba(1,5,14,.5); }
+  .sheet{ box-shadow:var(--sheet-shadow); }
   .toast{
     left:12px; right:12px; bottom:calc(14px + env(safe-area-inset-bottom, 0px));
     transform:translate(0, 12px); text-align:center; width:auto;

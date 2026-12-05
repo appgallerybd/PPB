@@ -232,6 +232,27 @@
   });
   setTab("editor", false);
 
+  // ---- Left side widget: the round button floating at the
+  // middle of the screen's left edge opens a small panel holding
+  // the blue-highlight switch and the reset button. Tapping the
+  // button again, tapping anywhere outside the panel, or
+  // pressing Escape closes it. ----
+  var widgetBtn = document.getElementById("btnWidget");
+  var widgetPanel = document.getElementById("widgetPanel");
+  function setWidget(open) {
+    widgetPanel.hidden = !open;
+    widgetBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    widgetBtn.setAttribute("aria-label", open ? "অপশন বন্ধ করুন" : "অপশন খুলুন");
+  }
+  widgetBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    setWidget(widgetPanel.hidden);
+  });
+  widgetPanel.addEventListener("click", function (e) { e.stopPropagation(); });
+  document.addEventListener("click", function () {
+    if (!widgetPanel.hidden) setWidget(false);
+  });
+
   // ---- Mosque name: always one line. The name is measured with a
   // hidden twin span at the base size; if it is wider than the
   // sheet, the font size (in cqw, so the preview and the PDF render
@@ -337,7 +358,9 @@
     if (e.target === resetModal) closeResetModal();
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !resetModal.hidden) closeResetModal();
+    if (e.key !== "Escape") return;
+    if (!resetModal.hidden) closeResetModal();
+    else if (!widgetPanel.hidden) setWidget(false);
   });
   document.getElementById("btnResetConfirm").addEventListener("click", function () {
     fillForm(DEFAULTS);
@@ -345,6 +368,7 @@
     setPeriodMode("range");
     clearSaved();
     closeResetModal();
+    setWidget(false);
     showToast("সব তথ্য মুছে ফেলা হয়েছে");
   });
 

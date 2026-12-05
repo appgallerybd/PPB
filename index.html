@@ -3,18 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
-    <!-- This app's own premium favicon: a gold certificate with seal
-         on deep navy, matching the app's theme. Declared explicitly
-         at every common size so browsers always use this site's icon
-         and never fall back to a shared/default one. -->
+    <meta name="color-scheme" content="light dark" />
+    <!-- This app's own premium favicon: a circular badge in
+         Facebook blue (#1877F2) with a white certificate and seal.
+         Declared explicitly at every common size so browsers always
+         use this site's icon and never fall back to a shared one. -->
     <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
     <link rel="shortcut icon" type="image/png" href="assets/favicon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
-    <meta name="theme-color" content="#0a1526" />
+    <meta name="theme-color" content="#1877f2" />
     <title>প্রত্যয়ন পত্র বিল্ডার</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,41 +25,54 @@
   <body>
     <div class="wrap">
 
-      <!-- Toolbar + round preview button -->
+      <!-- Header: English title, print/PDF and the round preview
+           button at the top-right. The editor's fields follow right
+           below, so the writing options are what the app opens on. -->
       <div class="toolbar no-print">
         <div class="lead">
           <span class="dot" aria-hidden="true"></span>
-          <span>প্রত্যয়ন পত্র বিল্ডার<small>প্রয়োজনীয় তথ্য দিয়ে প্রত্যয়ন পত্র তৈরি করুন।</small></span>
+          <span>Certificate Builder<small>প্রয়োজনীয় তথ্য দিয়ে প্রত্যয়ন পত্র তৈরি করুন।</small></span>
         </div>
 
-        <label class="switch">
-          <input type="checkbox" id="optHighlight" checked />
-          লাল হাইলাইট
-        </label>
-        <button class="btn" id="btnReset" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg>
-          রিসেট
-        </button>
         <button class="btn primary icon-pair" id="btnPrint" type="button" aria-label="প্রিন্ট - PDF" title="প্রিন্ট - PDF">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V4.6A1.6 1.6 0 0 1 8.6 3h6.8A1.6 1.6 0 0 1 17 4.6V8"/><path d="M7 17.5H5a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2h-2"/><rect x="6.8" y="13.8" width="10.4" height="7.2" rx="1.4" fill="currentColor" fill-opacity=".20"/><path d="M9.6 17h4.8M9.6 19.3h3" stroke-width="1.5"/><circle cx="17.7" cy="11" r="1" fill="currentColor" stroke="none"/></svg>
           <span class="icon-sep" aria-hidden="true"></span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><text x="12" y="17.6" text-anchor="middle" font-size="5.2" font-weight="700" fill="currentColor" stroke="none" letter-spacing=".2">PDF</text></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 2.8H7A1.7 1.7 0 0 0 5.3 4.5v15A1.7 1.7 0 0 0 7 21.2h10a1.7 1.7 0 0 0 1.7-1.7V8.4z"/><path d="M13.6 2.8v5.6h5.1" fill="currentColor" fill-opacity=".22"/><text x="12" y="17.4" text-anchor="middle" font-size="5.1" font-weight="700" fill="currentColor" stroke="none" letter-spacing=".2">PDF</text><path d="M8.8 19.6h6.4" stroke-width="1.4"/></svg>
+        </button>
+        <button class="preview-fab" id="btnPreviewToggle" type="button" aria-pressed="false" aria-expanded="false" aria-controls="previewPanel" aria-label="প্রিভিউ দেখুন" title="প্রিভিউ">
+          <!-- Premium preview eye in art-line style: pure line work —
+               one confident almond outline, a fine inner upper-lid line
+               for depth, the iris as a clean circle and a solid pupil
+               dot. Nothing is filled or shaded, so the eye reads
+               instantly and never blurs inside the small round button. -->
+          <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12C5 6.9 8.6 4.7 12 4.7s7 2.2 9.5 7.3c-2.5 5.1-6.1 7.3-9.5 7.3S5 17.1 2.5 12Z"/><path d="M5.1 9.9C6.9 7 9.3 5.6 12 5.6c2.7 0 5.1 1.4 6.9 4.3" stroke-width="1.2" opacity=".7"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>
+          <!-- Premium editor pencil in art-line style: pure line work —
+               the classic diagonal pencil outline with its sharpened
+               tip, lead point, eraser band and a short baseline stroke
+               beneath, drawn in Facebook blue on the button's white
+               pressed state. Unmistakably a pencil, crisp at any size. -->
+          <svg class="icon-editor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.9 3.6a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.2 19.3 3.4 20.6l1.3-4.8Z"/><path d="M14.8 5.7l3.5 3.5"/><path d="M11.9 8.6l3.5 3.5" stroke-width="1.2" opacity=".7"/><path d="M3.5 22.2h9" stroke-width="1.6"/></svg>
         </button>
       </div>
 
-      <div class="preview-fab-wrap no-print">
-        <button class="preview-fab" id="btnPreviewToggle" type="button" aria-pressed="false" aria-expanded="false" aria-controls="previewPanel" aria-label="প্রিভিউ দেখুন" title="প্রিভিউ">
-          <!-- Premium eye: clean almond outline with a jewel-like iris —
-               pale radial gradient, deep-blue pupil and one crisp
-               highlight, so it reads as a polished gem at small size -->
-          <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><radialGradient id="eyeIris" cx="38%" cy="32%" r="82%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#dcefff"/><stop offset="100%" stop-color="#9fd0f5"/></radialGradient></defs><path d="M2.06 12.35a1 1 0 0 1 0-.7C3.4 7.5 7.2 4.5 12 4.5s8.6 3 9.94 7.15a1 1 0 0 1 0 .7C20.6 16.5 16.8 19.5 12 19.5s-8.6-3-9.94-7.15Z"/><circle cx="12" cy="12" r="3.4" fill="url(#eyeIris)" stroke="none"/><circle cx="12" cy="12" r="1.35" fill="#1f639f" stroke="none"/><circle cx="13.2" cy="10.7" r="1" fill="#ffffff" stroke="none"/></svg>
-          <!-- Premium editor: a gold fountain-pen nib — the signing
-               instrument of a certificate — filled with a rich gold
-               gradient, its breather hole and slit cut through to the
-               button, plus a small sparkle. Bold filled shapes stay
-               crisp and attractive inside the small round button. -->
-          <svg class="icon-editor" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="penGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffedb0"/><stop offset="45%" stop-color="#f6dc8f"/><stop offset="78%" stop-color="#d9ab4e"/><stop offset="100%" stop-color="#b3852f"/></linearGradient></defs><path fill="url(#penGold)" fill-rule="evenodd" d="M12 2.4c2.9 4 5.2 7.8 5.2 11.4 0 3.1-2.3 5.4-5.2 5.4s-5.2-2.3-5.2-5.4C6.8 10.2 9.1 6.4 12 2.4Zm0 10.5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm-.28 2.5h.56v3.1h-.56z"/><path fill="#ffe9a8" d="M19.2 2.2l.62 1.86 1.86.62-1.86.62-.62 1.86-.62-1.86-1.86-.62 1.86-.62z"/></svg>
+      <!-- Left side widget: a round button floating at the middle of
+           the screen's left edge. Tapping it opens a small panel with
+           the blue-highlight switch and the reset button. -->
+      <div class="side-widget no-print">
+        <button class="side-widget-btn" id="btnWidget" type="button" aria-expanded="false" aria-controls="widgetPanel" aria-label="অপশন খুলুন" title="অপশন">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5h3.4M11.1 6.5h9.4"/><circle cx="9" cy="6.5" r="2.1"/><path d="M3.5 12h9.4M17.1 12h3.4"/><circle cx="15" cy="12" r="2.1"/><path d="M3.5 17.5h1.4M9.1 17.5h11.4"/><circle cx="7" cy="17.5" r="2.1"/></svg>
         </button>
+        <div class="side-panel" id="widgetPanel" hidden>
+          <p class="side-panel-title">অপশন</p>
+          <label class="switch">
+            <input type="checkbox" id="optHighlight" checked />
+            নীল হাইলাইট
+          </label>
+          <button class="btn" id="btnReset" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.2A9 9 0 1 1 3.4 13"/><path d="M3.6 3.8v4.7h4.7"/></svg>
+            রিসেট
+          </button>
+        </div>
       </div>
 
       <div class="layout">
@@ -212,7 +225,7 @@
             <div class="sheet-scaler">
               <div class="sheet" id="sheet" aria-label="প্রত্যয়নপত্রের প্রিভিউ">
                 <div class="code-row">
-                  <div class="code-badge"><svg class="code-ring" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 50 5.4 A 46 25.6 0 1 1 50 56.6 A 46 25.6 0 1 1 50 5.4 Z" fill="none" stroke="#111111" stroke-width="4.4" stroke-linecap="round"/></svg><span class="code-num hl" data-out="centerCode" data-num="1"></span></div>
+                  <div class="code-badge"><span class="code-num hl" data-out="centerCode" data-num="1"></span></div>
                 </div>
                 <h1 class="mosque-name" data-out="mosqueName"></h1>
                 <p class="mosque-addr"><span class="b">গ্রাম:</span> <span class="hl" data-out="mosqueVillage"></span>, <span class="b">ডাকঘর:</span> <span class="hl" data-out="mosquePost"></span>, <span class="b">উপজেলা:</span> <span data-out="mosqueUpazila"></span>, <span class="b">জেলা:</span> <span data-out="mosqueDistrict"></span>।</p>
@@ -220,7 +233,7 @@
 
                 <div class="doc-title">প্রত্যয়নপত্র</div>
 
-                <p class="body indent">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, জনাব <span class="hl" data-out="teacherName"></span>, পিতাঃ <span class="hl" data-out="fatherName"></span>, মাতাঃ <span class="hl" data-out="motherName"></span>, গ্রাম: <span class="hl" data-out="teacherVillage"></span>, ডাকঘর: <span class="hl" data-out="teacherPost"></span>, উপজেলা: <span data-out="teacherUpazila"></span>, জেলা: <span data-out="teacherDistrict"></span>। তিনি <span class="b">ইসলামিক ফাউন্ডেশন</span> কর্তৃক পরিচালিত <span class="b">নৈতিকতা ও ধর্মীয় মূল্যবোধ উন্নয়নে মসজিদভিত্তিক শিশু ও গণশিক্ষা কার্যক্রম</span> (<span data-out="phase"></span>) প্রকল্পের <span class="hl" data-out="centerType"></span> কেন্দ্রের একজন নিয়মিত <span data-out="teacherGender"></span>, কেন্দ্র কোডঃ <span class="hl" data-out="centerCode" data-num="1"></span>। বর্তমানে কেন্দ্রটি সচল রয়েছে। তিনি <span class="b" id="periodTeach"></span> উক্ত কেন্দ্রে নিয়মিত পাঠদান করেছেন। অত্র শিক্ষা কেন্দ্রে শিক্ষার্থীর উপস্থিতির হার <span class="hl"><span data-out="attendance" data-num="1"></span>%</span> যা অত্যন্ত সন্তোষজনক।</p>
+                <p class="body indent">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, জনাব <span class="hl" data-out="teacherName"></span>, পিতাঃ <span class="hl" data-out="fatherName"></span>, মাতাঃ <span class="hl" data-out="motherName"></span>, গ্রাম: <span class="hl" data-out="teacherVillage"></span>, ডাকঘর: <span class="hl" data-out="teacherPost"></span>, উপজেলা: <span data-out="teacherUpazila"></span>, জেলা: <span data-out="teacherDistrict"></span>। তিনি <span class="b">ইসলামিক ফাউন্ডেশন</span> কর্তৃক পরিচালিত <span class="b">নৈতিকতা ও ধর্মীয় মূল্যবোধ উন্নয়নে মসজিদভিত্তিক শিশু ও গণশিক্ষা কার্যক্রম</span> (<span data-out="phase"></span>) প্রকল্পের <span class="hl b" data-out="centerType"></span> কেন্দ্রের একজন নিয়মিত <span data-out="teacherGender"></span>, কেন্দ্র কোডঃ <span class="hl" data-out="centerCode" data-num="1"></span>। বর্তমানে কেন্দ্রটি সচল রয়েছে। তিনি <span class="b" id="periodTeach"></span> উক্ত কেন্দ্রে নিয়মিত পাঠদান করেছেন। অত্র শিক্ষা কেন্দ্রে শিক্ষার্থীর উপস্থিতির হার <span class="hl"><span data-out="attendance" data-num="1"></span>%</span> যা অত্যন্ত সন্তোষজনক।</p>
 
                 <p class="body indent">এমতাবস্থায়, তার <span class="b" id="periodPay"></span> সম্মানীভাতা প্রদানের জন্য বিশেষভাবে সুপারিশ করছি।</p>
 
