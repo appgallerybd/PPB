@@ -6,7 +6,8 @@
   // The form starts empty. The example texts live only in the
   // inputs' placeholder attributes: they show as a guide of what
   // belongs in each field, are not values, cannot be edited, and
-  // disappear as soon as the user starts typing.
+  // disappear as soon as the user starts typing. Reset returns
+  // every field to this same empty state.
   var DEFAULTS = {
     mosqueName: "",
     mosqueVillage: "",
@@ -197,21 +198,35 @@
   // fountain-pen button returns to the editor.
   // One panel is visible at a time; the editor is the default.
   // Whichever view is open keeps its own button lit (.active)
-  // with aria-pressed="true", so the current mode is always
-  // clear at a glance. ----
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+  // ---- View switching: one toggle button in the dock bar
+  // switches between the editor (form) and the preview
+  // (certificate). In the editor it shows the eye icon —
+  // tapping it opens the preview; in the preview the icon
+  // swaps to the Lucide square-pen editor icon and the button stays lit
+  // (.active), so tapping it again returns to the editor.
+  // One panel is visible at a time; the editor is the
+  // default. ----
   var previewPanel = document.getElementById("previewPanel");
-  var btnPreview = document.getElementById("btnPreview");
-  var btnEditor = document.getElementById("btnEditor");
+  var btnViewToggle = document.getElementById("btnViewToggle");
+  var iconEye = btnViewToggle.querySelector(".ic-eye");
+  var iconPen = btnViewToggle.querySelector(".ic-pen");
   var activeTab = "editor";
   function setTab(name, focus) {
     activeTab = name;
     var isPreview = name === "preview";
     form.hidden = isPreview;
     previewPanel.hidden = !isPreview;
-    btnPreview.classList.toggle("active", isPreview);
-    btnPreview.setAttribute("aria-pressed", isPreview ? "true" : "false");
-    btnEditor.classList.toggle("active", !isPreview);
-    btnEditor.setAttribute("aria-pressed", isPreview ? "false" : "true");
+    // The editor is a no-scroll, one-screen-per-step flow;
+    // the preview may scroll when the A4 sheet needs room.
+    document.body.classList.toggle("lock", !isPreview);
+    btnViewToggle.classList.toggle("active", isPreview);
+    btnViewToggle.setAttribute("aria-pressed", isPreview ? "true" : "false");
+    btnViewToggle.setAttribute("aria-label", isPreview ? "এডিটরে ফিরুন" : "প্রিভিউ দেখুন");
+    btnViewToggle.setAttribute("title", isPreview ? "এডিটর" : "প্রিভিউ");
+    iconEye.hidden = isPreview;
+    iconPen.hidden = !isPreview;
     if (isPreview) {
       render();
       // On a slow or old browser the sheet can be measured before
@@ -222,26 +237,30 @@
         requestAnimationFrame(function () { layoutSheet(); });
       }
     }
-    if (focus) (isPreview ? btnPreview : btnEditor).focus();
+    if (focus) btnViewToggle.focus();
     window.scrollTo(0, 0);
   }
-  btnPreview.addEventListener("click", function () {
+  btnViewToggle.addEventListener("click", function () {
+    if (activeTab === "preview") {
+      setTab("editor", false);
+      return;
+    }
+    // Opening the preview from the header follows the same
+    // rule as the wizard's পরবর্তী button: every step must
+    // be complete first. If anything is missing, stay in the
+    // editor, jump to the first incomplete step and mark
+    // what is left to fill.
+    for (var s = 0; s < stepCards.length; s++) {
+      var miss = validateStep(stepCards[s], true);
+      if (miss.length) {
+        showStep(s);
+        flagMissing(miss);
+        return;
+      }
+    }
     setTab("preview", false);
   });
-  btnEditor.addEventListener("click", function () {
-    setTab("editor", false);
-  });
   setTab("editor", false);
-
-  // ---- Print: the printer icon in the action bar prints the
-  // certificate through the browser's print flow. The @media
-  // print stylesheet shows only the A4 sheet, whichever view
-  // is open, so printing works straight from the editor too. ----
-  var browserPrintBtn = document.getElementById("btnBrowserPrint");
-  browserPrintBtn.addEventListener("click", function () {
-    render();
-    window.print();
-  });
 
   // ---- Highlight: the blue droplet icon in the dock bar toggles the
   // blue highlight on the certificate. It drives the same
@@ -259,26 +278,6 @@
     renderAndSave();
   });
   syncHighlightBtn();
-
-  // ---- Font toggle: the typography icon in the pill
-  // switches the certificate's font between Solaiman Lipi
-  // and Kalpurush, back and forth with each tap. It drives a
-  // class on the sheet itself, so the preview, the printout
-  // and the PDF all set in the chosen font. The switch is
-  // completely silent by design: no toast, no label, and the
-  // button itself never lights up, changes colour or names
-  // a font — nothing anywhere on the page reveals which of
-  // the two fonts is currently in use; only the
-  // certificate's own letterforms change. ----
-  var fontBtn = document.getElementById("btnFontToggle");
-  var kalpurushOn = false;
-  fontBtn.addEventListener("click", function () {
-    kalpurushOn = !kalpurushOn;
-    sheet.classList.toggle("font-kalpurush", kalpurushOn);
-    // Letter widths differ between the fonts, so re-fit the
-    // one-line mosque name for the newly chosen font.
-    layoutSheet();
-  });
 
   // ---- Mosque name: always one line. The name is measured with a
   // hidden twin span at the base size; if it is wider than the
@@ -314,6 +313,39 @@
     }
   }
 
+  // The mosque name in the signature block (under the
+  // president's name) follows the same one-line rule as the
+  // header name: it is set nowrap in the CSS, and here it is
+  // measured with its own hidden twin at the signature block's
+  // base size (2.42cqw); if it is wider than the block, its
+  // font size shrinks until the whole name fits on one line.
+  // Because the size is set inline on the element itself, the
+  // fit holds identically in the preview, in print and in the
+  // html2canvas PDF capture.
+  var signMosqueEl = sheet.querySelector(".sign-mosque");
+  var signMeasure = document.createElement("span");
+  signMeasure.setAttribute("aria-hidden", "true");
+  signMeasure.style.cssText = "position:absolute;left:-99999px;top:0;visibility:hidden;white-space:nowrap;font-size:2.42cqw;";
+  sheet.appendChild(signMeasure);
+  function fitSignMosque() {
+    if (!signMosqueEl) return;
+    signMosqueEl.style.fontSize = "";
+    var avail = signMosqueEl.clientWidth;
+    if (avail <= 0) return;
+    if (!cqwOK) {
+      signMeasure.style.fontSize = (sheet.clientWidth * 0.0242).toFixed(2) + "px";
+    }
+    signMeasure.textContent = signMosqueEl.textContent;
+    var needed = signMeasure.offsetWidth;
+    if (needed > avail) {
+      if (cqwOK) {
+        signMosqueEl.style.fontSize = (2.42 * (avail / needed) * 0.995).toFixed(3) + "cqw";
+      } else {
+        signMosqueEl.style.fontSize = (sheet.clientWidth * 0.0242 * (avail / needed) * 0.995).toFixed(2) + "px";
+      }
+    }
+  }
+
   // Sizes the certificate sheet. With cqw support this only fits
   // the mosque name; without it, it also drives the whole sheet
   // from real pixels (see the .no-cqw CSS): 1em = 2.42% of the
@@ -329,6 +361,7 @@
       }
     }
     fitMosqueName();
+    fitSignMosque();
   }
   window.addEventListener("resize", layoutSheet);
   window.addEventListener("beforeprint", layoutSheet);
@@ -569,6 +602,167 @@
     document.fonts.ready.then(fitHeaderSpacer);
   }
   fitHeaderSpacer();
+
+  // ---- Editor steps (wizard): the form's four steps are
+  // shown one at a time — মসজিদের তথ্য first when the app
+  // opens, then শিক্ষক / শিক্ষিকার তথ্য, then কেন্দ্র ও
+  // প্রকল্পের তথ্য and সময়কাল together on one screen, and
+  // finally স্বাক্ষরকারীর তথ্য. The
+  // পূর্ববর্তী / পরবর্তী ধাপ buttons and the progress dots
+  // move between them; on the last step the next button
+  // becomes প্রিভিউ দেখুন and opens the preview. Every field
+  // stays in the same form throughout, so stepping back and
+  // forth never loses anything typed, and the render (which
+  // reads the live form) is unaffected. ----
+  var stepCards = form.querySelectorAll(".step");
+  var wizPrev = document.getElementById("wizPrev");
+  var wizNext = document.getElementById("wizNext");
+  var wizNextText = document.getElementById("wizNextText");
+  var wizNextArrow = document.getElementById("wizNextArrow");
+  var wizNextEye = document.getElementById("wizNextEye");
+  var wizCount = document.getElementById("wizCount");
+  var wizDots = document.getElementById("wizDots");
+  var stepIndex = 0;
+  var dotBtns = [];
+  for (var di = 0; di < stepCards.length; di++) {
+    (function (idx) {
+      var d = document.createElement("button");
+      d.type = "button";
+      d.className = "wiz-dot";
+      d.setAttribute("aria-label", "ধাপ " + toBn(idx + 1) + "-এ যান");
+      d.addEventListener("click", function () { goToStep(idx); });
+      wizDots.appendChild(d);
+      dotBtns.push(d);
+    })(di);
+  }
+  function showStep(idx) {
+    var dir = idx >= stepIndex ? 1 : -1;
+    stepIndex = Math.max(0, Math.min(stepCards.length - 1, idx));
+    for (var i = 0; i < stepCards.length; i++) {
+      var on = i === stepIndex;
+      stepCards[i].classList.toggle("active", on);
+      stepCards[i].classList.toggle("back", on && dir < 0);
+    }
+    for (var j = 0; j < dotBtns.length; j++) {
+      dotBtns[j].classList.toggle("active", j === stepIndex);
+      dotBtns[j].classList.toggle("done", j < stepIndex);
+    }
+    wizPrev.disabled = stepIndex === 0;
+    var isLast = stepIndex === stepCards.length - 1;
+    wizNextText.textContent = isLast ? "প্রিভিউ দেখুন" : "পরবর্তী ধাপ";
+    wizNextArrow.hidden = isLast;
+    wizNextEye.hidden = !isLast;
+    wizCount.textContent = "ধাপ " + toBn(stepIndex + 1) + " / " + toBn(stepCards.length);
+    window.scrollTo(0, 0);
+  }
+  wizPrev.addEventListener("click", function () { showStep(stepIndex - 1); });
+  wizNext.addEventListener("click", function () {
+    // No step may be left incomplete: if anything in the
+    // current step is still blank, stay on this screen, mark
+    // the empty fields and say what is missing.
+    var miss = validateStep(stepCards[stepIndex], true);
+    if (miss.length) {
+      flagMissing(miss);
+      return;
+    }
+    if (stepIndex === stepCards.length - 1) {
+      setTab("preview", false);
+    } else {
+      showStep(stepIndex + 1);
+    }
+  });
+  showStep(0);
+
+  // ---- Step validation: every visible field in a step
+  // must be filled before the user can move forward.
+  // Fields hidden by the single-month mode (the .end-field
+  // pair) are not required while hidden. With mark=true the
+  // empty fields get the .invalid highlight (and filled
+  // ones lose it); the return value is the list of empty
+  // fields, in form order. ----
+  function validateStep(step, mark) {
+    var missing = [];
+    var fields = step.querySelectorAll("input:not([type='hidden']), select, textarea");
+    for (var i = 0; i < fields.length; i++) {
+      var el = fields[i];
+      var endWrap = el.closest ? el.closest(".end-field") : null;
+      if (endWrap && endWrap.hidden) continue;
+      var val = el.value != null ? String(el.value).trim() : "";
+      if (val === "") {
+        missing.push(el);
+        if (mark) el.classList.add("invalid");
+      } else if (mark) {
+        el.classList.remove("invalid");
+      }
+    }
+    return missing;
+  }
+  function labelOf(el) {
+    var lab = el.id ? document.querySelector("label[for='" + el.id + "']") : null;
+    return lab ? lab.textContent.trim() : "";
+  }
+  // Tell the user exactly what is missing: a toast naming
+  // the blank fields, a shake of the current step, and
+  // focus on the first blank field.
+  function flagMissing(miss) {
+    var names = [];
+    for (var i = 0; i < miss.length; i++) {
+      var n = labelOf(miss[i]);
+      if (n) names.push(n);
+    }
+    showToast("সব তথ্য পূরণ করুন — বাকি আছে: " + names.join(", "), 4000);
+    var card = stepCards[stepIndex];
+    card.classList.remove("shake");
+    void card.offsetWidth;
+    card.classList.add("shake");
+    if (miss[0] && miss[0].focus) miss[0].focus();
+  }
+  // Forward jumps (progress dots) pass through the same
+  // gate: every step up to the target must be complete,
+  // otherwise the user lands on the first incomplete step
+  // with its blanks marked. Going back is always free.
+  function goToStep(idx) {
+    if (idx > stepIndex) {
+      for (var s = stepIndex; s < idx; s++) {
+        var miss = validateStep(stepCards[s], true);
+        if (miss.length) {
+          if (s !== stepIndex) showStep(s);
+          flagMissing(miss);
+          return;
+        }
+      }
+    }
+    showStep(idx);
+  }
+  // A field's red mark clears the moment it is filled.
+  form.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains("invalid") && String(t.value).trim() !== "") {
+      t.classList.remove("invalid");
+    }
+  });
+
+  // ---- Splash screen: the welcome layer covers the app
+  // for three seconds while its animation plays, then fades
+  // out and is removed from the DOM, leaving the editor open
+  // on its first step. Tapping it dismisses it early. While
+  // it is up, the page behind it does not scroll. ----
+  var splash = document.getElementById("splash");
+  if (splash) {
+    document.body.style.overflow = "hidden";
+    var splashGone = false;
+    var hideSplash = function () {
+      if (splashGone) return;
+      splashGone = true;
+      splash.classList.add("hide");
+      document.body.style.overflow = "";
+      setTimeout(function () {
+        if (splash.parentNode) splash.parentNode.removeChild(splash);
+      }, 700);
+    };
+    splash.addEventListener("click", hideSplash);
+    setTimeout(hideSplash, 3000);
+  }
 
   // Startup: restore whatever the user saved in this browser on a
   // previous visit; if nothing is saved yet, start from the empty

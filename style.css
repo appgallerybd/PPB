@@ -59,6 +59,12 @@
 *{ box-sizing:border-box; }
 html{ -webkit-text-size-adjust:100%; }
 html, body{ max-width:100%; overflow-x:hidden; }
+/* While the editor is open the page itself never scrolls:
+   each step is one screen, and the পরবর্তী button brings the
+   next screen in. The class is toggled by setTab — the
+   preview (a full A4 sheet) may still scroll when it needs
+   more room than the viewport gives it. */
+body.lock{ overflow:hidden; }
 body{
   margin:0;
   /* Soft Facebook-blue washes behind everything, so the
@@ -78,18 +84,17 @@ button, select, input{ font-family:inherit; font-size:1rem; min-height:2.75rem; 
 button{ cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 input, select{ -webkit-tap-highlight-color:transparent; }
 
-.wrap{ max-width:1440px; margin:0 auto; padding:0 clamp(12px,2.5vw,28px) 40px; width:100%; }
+.wrap{ max-width:1440px; margin:0 auto; padding:0 clamp(12px,2.5vw,28px) 20px; width:100%; min-height:100dvh; display:flex; flex-direction:column; overflow-x:clip; }
 
 /* ---------- Top bar ---------- */
 /* The header bar leads the page: the app title in English on
    the left, then the action bar at the right of the header
    on wide screens (centred only on phones, where the header
    stacks) — one pill-shaped bar with a rounded border
-   holding the seven action icons, always visible. Counted
-   from the right as the user listed them: the share button
-   first (far right), then print, PDF, the highlight toggle,
-   the editor button, the preview button, and the font
-   toggle at the far left.
+   holding the four action icons, always visible. Counted
+   from the right: the share button first (far right), then
+   download, the highlight toggle, and the preview/editor toggle
+   at the far left.
    The whole header is
    glassmorphism, like the rest of the app.
    The bar is fixed: it is pinned to the top of the
@@ -116,13 +121,11 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 /* ---------- Top-right action bar ---------- */
 /* One pill-shaped bar, at the header's right on wide
    screens, holds
-   all seven action icons inside a single rounded border. The
+   all four action icons inside a single rounded border. The
    icons are always on show — there is no widget button and
    nothing collapses or hides. Their order, left to right:
-   the font toggle (Solaiman Lipi / Kalpurush), the preview
-   button (eye), the editor button (fountain pen), the
-   highlight toggle, the PDF button, the print button and
-   the share button at the far right. Each icon also sits
+   the preview/editor toggle (eye in the editor, editor pen in the preview), the highlight toggle, the download
+   button and the share button at the far right. Each icon also sits
    inside its own circular border ring (see .dock-icon). */
 .action-dock{ display:flex; align-items:center; justify-content:center; flex:none; justify-self:end; }
 
@@ -149,7 +152,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 }
 
 /* Every icon button sits inside its own clearly visible
-   circular border ring — all seven the same size — tinted
+   circular border ring — all four the same size — tinted
    with the Facebook blue / glass palette so the rings feel
    premium inside the glass pill. The active mode's ring
    fills blue (see .active below), as before. */
@@ -176,16 +179,16 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 #btnHighlight.active .drop-fill{ fill:#ffffff; stroke:#ffffff; }
 .dock-icon:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
-/* The preview and editor buttons are two separate buttons:
-   the eye opens the preview, the fountain pen (কলম) returns
-   to the editor. Whichever view is open keeps its button
+/* Preview and editor share one toggle button: in the
+   editor it shows the eye (tap to open the preview), and in
+   the preview it shows the square-pen editor icon (tap to return
+   to the editor). While the preview is open the button stays
    lit with the .active fill above, so the current mode is
    always clear at a glance. */
 
-/* The PDF button is the bar's one filled-blue action: it
-   carries only the PDF icon and downloads the certificate
-   as a real PDF file. (Printing is the separate plain icon
-   button beside it.) */
+/* The download button is the bar's one filled-blue action:
+   it carries only the download icon and downloads the
+   certificate as a real PDF file. */
 .dock-icon.dock-pdf{ background:var(--accent); border-color:var(--accent); color:#ffffff; box-shadow:0 2px 8px rgba(24,119,242,.32); }
 .dock-icon.dock-pdf:hover{ background:var(--accent-hover); border-color:var(--accent-hover); color:#ffffff; }
 .dock-icon.dock-pdf:disabled{ opacity:.65; cursor:default; }
@@ -218,11 +221,11 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .seg button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .field.seg-field{ margin-bottom:10px; }
 
-/* ---------- Layout (one panel at a time, chosen by the dock's preview/editor buttons) ---------- */
-.layout{ display:block; }
+/* ---------- Layout (one panel at a time, chosen by the dock's preview/editor toggle) ---------- */
+.layout{ display:flex; flex-direction:column; flex:1; overflow-x:clip; }
 
 /* ---------- Form ---------- */
-.form-panel{ display:flex; flex-direction:column; gap:14px; max-width:660px; margin:0 auto; }
+.form-panel{ display:flex; flex-direction:column; gap:14px; max-width:660px; width:100%; margin:0 auto; flex:1; }
 .card{
   background:var(--glass); border:1px solid var(--glass-border); border-radius:var(--radius);
   padding:16px; box-shadow:var(--glass-shadow);
@@ -237,7 +240,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .field{ display:flex; flex-direction:column; gap:4px; min-width:0; }
 .field.full{ grid-column:1 / -1; }
 .field label{ font-size:.88rem; font-weight:600; color:var(--ink-soft); display:flex; align-items:center; gap:6px; }
-/* Premium line icon at the head of every field label, in the
+/* Lucide line icon at the head of every field label, in the
    Facebook blue, so each field is recognised at a glance. */
 .field label svg{ width:17px; height:17px; flex:none; color:var(--accent); }
 .field input, .field select{
@@ -252,7 +255,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .field input::placeholder{ color:var(--ink-soft); opacity:.6; }
 
 /* ---------- Preview ---------- */
-.preview-panel{ max-width:940px; margin:0 auto; }
+.preview-panel{ max-width:940px; width:100%; margin:0 auto; }
 .stage{
   background:
     repeating-linear-gradient(45deg, var(--stage-line) 0 14px, transparent 14px 28px),
@@ -275,10 +278,10 @@ input, select{ -webkit-tap-highlight-color:transparent; }
   overflow:hidden;
   -webkit-print-color-adjust:exact; print-color-adjust:exact;
 }
-/* Font toggle: the certificate normally sets in Solaiman
-   Lipi; with .font-kalpurush (switched by the font icon at
-   the pill's left end) the whole sheet — preview, print and
-   PDF alike — sets in Kalpurush instead. */
+/* The certificate sets in Solaiman Lipi. (A .font-kalpurush
+   class on the sheet would set the whole sheet — preview,
+   print and PDF alike — in Kalpurush instead; the pill no
+   longer carries a font button, so the class stays off.) */
 .sheet.font-kalpurush{ font-family:"Kalpurush", "SolaimanLipi", "Noto Serif Bengali", serif; }
 /* Kalpurush ships in a single (regular) weight, so the
    places this certificate sets bold — weight 800 — would
@@ -355,6 +358,12 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 }
 .sheet .sign .role{ font-weight:800; }
 .sheet .sign p{ margin:0; }
+/* The mosque name under the president's name obeys the same
+   one-line rule as the big header name: it never wraps to a
+   second line, however long it is — fitSignMosque in the
+   script shrinks its font size until the whole name fits on
+   one line inside the signature block. */
+.sheet .sign .sign-mosque{ white-space:nowrap; }
 /* President's name is bold, with a signature-sized blank gap
    between the "সভাপতি" line above and the name below it;
    every other line in the block stays regular weight. */
@@ -400,6 +409,161 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 }
 .toast.show{ opacity:1; transform:translate(-50%,0); }
 
+/* ---------- Splash screen ---------- */
+/* Shown once when the app opens, for three seconds: a
+   premium animated welcome on a deep Facebook-blue field —
+   a glass award medallion, "Welcome to" in spaced capitals,
+   "Certificate Builder" rising in word by word with a light
+   shimmer sweeping across it, and the foundation's name
+   below — over a thin progress line that fills across the
+   three seconds. Then the layer fades away to the editor's
+   first step. It is removed from the DOM once faded and
+   never appears in print or in the PDF. */
+.splash{
+  position:fixed; inset:0; z-index:200; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  padding:24px; text-align:center; color:#ffffff;
+  background:
+    radial-gradient(720px 420px at 85% -10%, rgba(255,255,255,.20), transparent 60%),
+    radial-gradient(640px 480px at -10% 110%, rgba(255,255,255,.12), transparent 60%),
+    linear-gradient(155deg, #2d88ff 0%, #1877f2 46%, #0d5cd6 100%);
+  transition:opacity .6s ease, visibility .6s ease;
+}
+.splash.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+.splash-inner{ max-width:580px; display:flex; flex-direction:column; align-items:center; }
+.splash-badge{
+  position:relative;
+  width:92px; height:92px; border-radius:50%; flex:none;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.45);
+  box-shadow:0 14px 34px rgba(6,50,120,.35), inset 0 1px 0 rgba(255,255,255,.5);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  animation:splash-pop .8s cubic-bezier(.2,.9,.3,1.15) both;
+}
+.splash-badge::after{
+  content:""; position:absolute; inset:-9px; border-radius:50%;
+  border:1.5px dashed rgba(255,255,255,.5);
+  animation:splash-spin 16s linear infinite;
+}
+.splash-badge svg{ width:48px; height:48px; }
+.splash-welcome{
+  margin:28px 0 0; font-size:.95rem; font-weight:600;
+  letter-spacing:.42em; text-transform:uppercase; text-indent:.42em;
+  color:rgba(255,255,255,.85);
+  animation:splash-rise .8s ease .25s both;
+}
+.splash-brand{
+  margin:10px 0 0;
+  font-family:"Playfair Display", "Noto Serif Bengali", serif;
+  font-size:clamp(2.3rem, 9vw, 3.9rem); font-weight:800; line-height:1.14; letter-spacing:.01em;
+  color:#ffffff;
+  text-shadow:0 2px 6px rgba(6,50,120,.35), 0 10px 34px rgba(255,255,255,.30);
+}
+.splash-brand .w{ display:inline-block; animation:splash-rise .9s cubic-bezier(.2,.8,.25,1) .45s both; }
+.splash-brand .w.w2{ animation-delay:.65s; }
+.splash-rule{
+  margin-top:22px; width:120px; height:2px; border-radius:999px;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent);
+  transform-origin:center;
+  animation:splash-grow .8s ease 1s both;
+}
+.splash-org{
+  margin:18px 0 0; font-size:1.12rem; font-weight:700;
+  letter-spacing:.16em; text-transform:uppercase;
+  animation:splash-rise .8s ease 1.1s both;
+}
+.splash-org-sub{
+  margin:4px 0 0; font-size:.92rem; font-weight:400;
+  letter-spacing:.32em; text-transform:uppercase; text-indent:.32em;
+  color:rgba(255,255,255,.82);
+  animation:splash-rise .8s ease 1.25s both;
+}
+.splash-bar{
+  margin-top:36px; width:168px; height:3px; border-radius:999px;
+  background:rgba(255,255,255,.25); overflow:hidden;
+}
+.splash-bar span{
+  display:block; height:100%; width:0; border-radius:999px; background:#ffffff;
+  animation:splash-fill 3s linear forwards;
+}
+@keyframes splash-rise{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:none; } }
+@keyframes splash-pop{ from{ opacity:0; transform:scale(.55); } to{ opacity:1; transform:scale(1); } }
+@keyframes splash-spin{ to{ transform:rotate(360deg); } }
+@keyframes splash-grow{ from{ opacity:0; transform:scaleX(0); } to{ opacity:1; transform:scaleX(1); } }
+@keyframes splash-shine{ from{ background-position:110% 0; } to{ background-position:-30% 0; } }
+@keyframes splash-fill{ from{ width:0; } to{ width:100%; } }
+
+/* ---------- Editor steps (wizard) ---------- */
+/* The editor's four steps are shown one at a time:
+   মসজিদের তথ্য first when the app opens, then শিক্ষক /
+   শিক্ষিকার তথ্য, then কেন্দ্র ও প্রকল্পের তথ্য and সময়কাল
+   together on one screen, and finally স্বাক্ষরকারীর তথ্য. The incoming step slides in from the
+   side it was approached from; the navigation row below
+   (পূর্ববর্তী / পরবর্তী ধাপ, progress dots and the step
+   count) moves between them, and on the last step the next
+   button opens the preview. */
+.form-panel .step{ display:none; }
+.form-panel .step.active{ display:block; animation:step-in .38s ease both; }
+.form-panel .step.active.back{ animation-name:step-in-back; }
+/* Step 3 holds two cards on one screen (কেন্দ্র ও প্রকল্পের
+   তথ্য and সময়কাল): when active it is a vertical stack
+   with the same gap the form uses between cards. */
+.form-panel .step-stack.active{ display:flex; flex-direction:column; gap:14px; }
+@keyframes step-in{ from{ opacity:0; transform:translateX(28px); } to{ opacity:1; transform:none; } }
+@keyframes step-in-back{ from{ opacity:0; transform:translateX(-28px); } to{ opacity:1; transform:none; } }
+.wiz-nav{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:auto; padding-top:14px; }
+.wiz-btn{
+  display:inline-flex; align-items:center; gap:8px;
+  border:1px solid var(--glass-border); background:var(--glass); color:var(--ink);
+  border-radius:999px; padding:10px 18px; font-weight:700; min-height:2.9rem;
+  box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
+}
+.wiz-btn svg{ width:19px; height:19px; flex:none; }
+.wiz-btn:hover{ color:var(--accent); border-color:var(--accent); }
+.wiz-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.wiz-btn.primary{ background:var(--accent); border-color:var(--accent); color:#ffffff; box-shadow:0 2px 8px rgba(24,119,242,.32); }
+.wiz-btn.primary:hover{ background:var(--accent-hover); border-color:var(--accent-hover); color:#ffffff; }
+/* On the first step there is nowhere to go back to: the
+   পূর্ববর্তী button stays in its place in the row (so the
+   dots stay centred) but is disabled and dimmed. */
+.wiz-btn:disabled{ opacity:.38; cursor:default; }
+.wiz-btn:disabled:hover{ color:var(--ink); border-color:var(--glass-border); }
+.wiz-meta{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+.wiz-dots{ display:flex; align-items:center; gap:7px; }
+.wiz-dot{
+  width:9px; height:9px; min-height:9px; padding:0; border:none; border-radius:999px;
+  background:var(--line); cursor:pointer;
+  transition:width .3s ease, background-color .3s ease, opacity .3s ease;
+}
+.wiz-dot.done{ background:var(--accent); opacity:.45; }
+.wiz-dot.active{ width:26px; background:var(--accent); opacity:1; }
+.wiz-dot:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.wiz-count{ font-size:.82rem; font-weight:600; color:var(--ink-soft); }
+
+/* Incomplete fields: a step cannot be left until every
+   field in it is filled. When the user tries to move on
+   with blanks left, each empty field is marked — red border
+   and ring, a soft red wash, and its label turns red — the
+   card gives a short shake, and a toast names what is
+   missing. The mark clears as soon as the field is filled. */
+.field input.invalid, .field select.invalid{
+  border-color:var(--danger);
+  background:rgba(228,30,63,.05);
+  box-shadow:0 0 0 3px rgba(228,30,63,.16);
+}
+.field:has(input.invalid) label, .field:has(select.invalid) label{ color:var(--danger); }
+.field:has(input.invalid) label svg, .field:has(select.invalid) label svg{ color:var(--danger); }
+.shake{ animation:wiz-shake .35s ease; }
+@keyframes wiz-shake{
+  0%,100%{ transform:translateX(0); }
+  20%{ transform:translateX(-7px); }
+  40%{ transform:translateX(6px); }
+  60%{ transform:translateX(-4px); }
+  80%{ transform:translateX(3px); }
+}
+
 /* ---------- Tablet ---------- */
 @media (max-width:1020px){
   .stage{ padding:18px; }
@@ -407,7 +571,7 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 
 /* ---------- Mobile (phones) ---------- */
 @media (max-width:680px){
-  .wrap{ padding:0 10px 32px; }
+  .wrap{ padding:0 10px 16px; }
   .toolbar{
     top:8px;
     width:calc(100% - 20px);
@@ -417,8 +581,8 @@ input, select{ -webkit-tap-highlight-color:transparent; }
     grid-template-columns:1fr;
   }
   .action-dock{ justify-self:center; }
-  /* Seven icons now share the pill, so on phones they sit a
-     little smaller and closer together to stay on one row. */
+  /* On phones the pill's icons sit a little smaller and
+     closer together to stay on one row. */
   .dock-bar{ gap:3px; }
   .dock-icon{ width:40px; height:40px; min-height:40px; }
   .toolbar .lead{
@@ -431,6 +595,9 @@ input, select{ -webkit-tap-highlight-color:transparent; }
   .toolbar .lead small{ font-size:.8rem; line-height:1.45; margin-top:2px; }
 
   .form-panel{ gap:12px; }
+  .form-panel .step-stack.active{ gap:12px; }
+  .wiz-btn{ padding:9px 13px; font-size:.94rem; min-height:2.7rem; }
+  .wiz-count{ font-size:.78rem; }
   .card{ padding:14px 12px; border-radius:12px; }
   .card h2{ font-size:1rem; margin-bottom:10px; }
   .grid2{ gap:9px; }
@@ -460,17 +627,46 @@ input, select{ -webkit-tap-highlight-color:transparent; }
   .stage{ padding:8px 6px; }
 }
 
+/* ---------- Short screens ---------- */
+/* The editor never scrolls, so on short viewports (small
+   phones, landscape, a short laptop window) the form
+   compacts — tighter cards, fields and buttons — until
+   every step fits the one screen it is shown on. */
+@media (max-height:760px){
+  .card{ padding:12px; }
+  .card h2{ margin-bottom:9px; font-size:1rem; }
+  .form-panel{ gap:10px; }
+  .form-panel .step-stack.active{ gap:10px; }
+  .field{ gap:3px; }
+  .field label{ font-size:.83rem; }
+  .field input, .field select{ padding:6px 10px; }
+  button, select, input{ min-height:2.45rem; }
+  .seg{ padding:4px; }
+  .seg button{ min-height:2.3rem; padding:5px 8px; }
+  .field.seg-field{ margin-bottom:7px; }
+  .wiz-nav{ padding-top:10px; }
+  .wiz-btn{ min-height:2.6rem; padding:8px 15px; }
+  .dock-icon{ min-height:40px; }
+}
+
 @media (prefers-reduced-motion: reduce){
   .toast{ transition:none; }
   .dock-icon.loading svg{ animation:none; }
+  .shake{ animation:none; }
+  .splash{ transition:none; }
+  .splash *, .splash-badge::after{ animation:none !important; }
+  .splash-brand{ background-position:0 0; }
+  .splash-bar span{ animation:none; width:100%; }
+  .form-panel .step.active{ animation:none; }
+  .wiz-dot{ transition:none; }
 }
 
 /* ---------- Print: only the certificate ---------- */
 @page{ size:A4; margin:0; }
 @media print{
-  body{ background:#ffffff !important; }
+  body{ background:#ffffff !important; overflow:visible !important; }
   .no-print{ display:none !important; }
-  .wrap{ max-width:none; padding:0; margin:0; }
+  .wrap{ max-width:none; padding:0; margin:0; min-height:0; display:block; }
   .layout{ display:block; }
   .preview-panel{ display:block !important; }
   .stage{ background:none; border:none; box-shadow:none; padding:0; border-radius:0; }
