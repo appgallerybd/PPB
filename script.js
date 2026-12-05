@@ -6,8 +6,7 @@
   // The form starts empty. The example texts live only in the
   // inputs' placeholder attributes: they show as a guide of what
   // belongs in each field, are not values, cannot be edited, and
-  // disappear as soon as the user starts typing. Reset returns
-  // every field to this same empty state.
+  // disappear as soon as the user starts typing.
   var DEFAULTS = {
     mosqueName: "",
     mosqueVillage: "",
@@ -160,7 +159,7 @@
   // after a refresh or closing and reopening the browser/tab, the
   // saved values are restored into the form and the preview, so the
   // user only has to change the month to make a new certificate.
-  // Reset (after its confirmation) also clears the saved data. ----
+  // ----
   var STORAGE_KEY = "ppb-form-v1";
   function saveForm() {
     try {
@@ -185,9 +184,6 @@
       return out;
     } catch (e) { return null; }
   }
-  function clearSaved() {
-    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-  }
   function renderAndSave() { render(); saveForm(); }
 
   form.addEventListener("input", renderAndSave);
@@ -195,8 +191,9 @@
   form.addEventListener("submit", function (e) { e.preventDefault(); });
   optHighlight.addEventListener("change", renderAndSave);
 
-  // ---- View switching: the round button at the top toggles
-  // between the editor (form) and the preview (certificate).
+  // ---- View switching: the preview/editor toggle in the dock
+  // bar switches between the editor (form) and the preview
+  // (certificate).
   // One panel is visible at a time; the editor is the default.
   // The button shows only an icon, never text: the eye in
   // editor view, and the pencil (editor) icon while the
@@ -232,26 +229,49 @@
   });
   setTab("editor", false);
 
-  // ---- Left side widget: the round button floating at the
-  // middle of the screen's left edge opens a small panel holding
-  // the blue-highlight switch and the reset button. Tapping the
-  // button again, tapping anywhere outside the panel, or
-  // pressing Escape closes it. ----
+  // ---- Top-right action dock: the round widget button in the
+  // header's top-right corner opens the pill bar beside it,
+  // which holds only the preview/editor toggle, the PDF button
+  // and the highlight toggle. Tapping the round button again,
+  // tapping anywhere outside the bar, or pressing Escape
+  // closes it. ----
+  var actionDock = document.getElementById("actionDock");
   var widgetBtn = document.getElementById("btnWidget");
-  var widgetPanel = document.getElementById("widgetPanel");
-  function setWidget(open) {
-    widgetPanel.hidden = !open;
+  var dockBar = document.getElementById("dockBar");
+  function dockIsOpen() { return actionDock.classList.contains("open"); }
+  function setDock(open) {
+    actionDock.classList.toggle("open", open);
     widgetBtn.setAttribute("aria-expanded", open ? "true" : "false");
     widgetBtn.setAttribute("aria-label", open ? "অপশন বন্ধ করুন" : "অপশন খুলুন");
   }
   widgetBtn.addEventListener("click", function (e) {
     e.stopPropagation();
-    setWidget(widgetPanel.hidden);
+    setDock(!dockIsOpen());
   });
-  widgetPanel.addEventListener("click", function (e) { e.stopPropagation(); });
+  dockBar.addEventListener("click", function (e) { e.stopPropagation(); });
   document.addEventListener("click", function () {
-    if (!widgetPanel.hidden) setWidget(false);
+    if (dockIsOpen()) setDock(false);
   });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && dockIsOpen()) setDock(false);
+  });
+
+  // ---- Highlight: the marker icon in the dock bar toggles the
+  // blue highlight on the certificate. It drives the same
+  // hidden checkbox the render reads, and stays lit while the
+  // highlight is on. ----
+  var highlightBtn = document.getElementById("btnHighlight");
+  function syncHighlightBtn() {
+    var on = optHighlight.checked;
+    highlightBtn.classList.toggle("active", on);
+    highlightBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  highlightBtn.addEventListener("click", function () {
+    optHighlight.checked = !optHighlight.checked;
+    syncHighlightBtn();
+    renderAndSave();
+  });
+  syncHighlightBtn();
 
   // ---- Mosque name: always one line. The name is measured with a
   // hidden twin span at the base size; if it is wider than the
@@ -339,38 +359,6 @@
       saveForm();
     });
   }
-
-  // ---- Reset: ask first with a warning dialog; only a confirm
-  // clears every field back to empty, cancel leaves everything
-  // as-is. ----
-  var resetModal = document.getElementById("resetModal");
-  function openResetModal() {
-    resetModal.hidden = false;
-    document.getElementById("btnResetCancel").focus();
-  }
-  function closeResetModal() {
-    resetModal.hidden = true;
-    document.getElementById("btnReset").focus();
-  }
-  document.getElementById("btnReset").addEventListener("click", openResetModal);
-  document.getElementById("btnResetCancel").addEventListener("click", closeResetModal);
-  resetModal.addEventListener("click", function (e) {
-    if (e.target === resetModal) closeResetModal();
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape") return;
-    if (!resetModal.hidden) closeResetModal();
-    else if (!widgetPanel.hidden) setWidget(false);
-  });
-  document.getElementById("btnResetConfirm").addEventListener("click", function () {
-    fillForm(DEFAULTS);
-    optHighlight.checked = true;
-    setPeriodMode("range");
-    clearSaved();
-    closeResetModal();
-    setWidget(false);
-    showToast("সব তথ্য মুছে ফেলা হয়েছে");
-  });
 
   // PDF download: render the white A4 sheet at high resolution with
   // html2canvas and wrap the image in a real PDF via jsPDF, so one
@@ -463,4 +451,5 @@
     fillForm(DEFAULTS);
     render();
   }
+  syncHighlightBtn();
 })();
