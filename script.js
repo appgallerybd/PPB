@@ -1,4 +1,4 @@
-      (function () {
+(function () {
         "use strict";
 
         var MONTHS = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
@@ -87,8 +87,7 @@
           var endYear = toBn(v.endYear);
           var startMY = (v.startMonth || "") + "-" + startYear;
           var endMY = (v.endMonth || "") + "-" + endYear;
-          var isSingle = (v.startMonth === v.endMonth) &&
-            (String(toEn(v.startYear)).trim() === String(toEn(v.endYear)).trim());
+          var isSingle = (periodMode === "single");
           var teachEl = document.getElementById("periodTeach");
           var payEl = document.getElementById("periodPay");
           if (teachEl && payEl) {
@@ -102,6 +101,10 @@
           }
           sheet.classList.toggle("no-hl", !optHighlight.checked);
           document.title = "প্রত্যয়নপত্র — " + (v.teacherName || "শিক্ষক");
+          for (var gi = 0; gi < genderBtns.length; gi++) {
+            genderBtns[gi].classList.toggle("active", genderBtns[gi].getAttribute("data-gender") === v.teacherGender);
+          }
+          fitMosqueName();
         }
 
         function showToast(msg, ms) {
@@ -116,10 +119,116 @@
         form.addEventListener("submit", function (e) { e.preventDefault(); });
         optHighlight.addEventListener("change", render);
 
-        document.getElementById("btnReset").addEventListener("click", function () {
+        // ---- View tabs: এডিটর (left) shows the form, প্রিভিউ (right)
+        // shows the certificate. One panel is visible at a time. ----
+        var previewPanel = document.getElementById("previewPanel");
+        var tabBtns = document.querySelectorAll(".tab-btn");
+        var activeTab = "editor";
+        function setTab(name, focus) {
+          activeTab = name;
+          for (var i = 0; i < tabBtns.length; i++) {
+            var b = tabBtns[i];
+            var on = b.getAttribute("data-tab") === name;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+            b.tabIndex = on ? 0 : -1;
+            if (on && focus) b.focus();
+          }
+          form.hidden = name !== "editor";
+          previewPanel.hidden = name !== "preview";
+          if (name === "preview") render();
+          window.scrollTo(0, 0);
+        }
+        for (var t = 0; t < tabBtns.length; t++) {
+          tabBtns[t].addEventListener("click", function () {
+            setTab(this.getAttribute("data-tab"), false);
+          });
+        }
+        document.querySelector(".tabs").addEventListener("keydown", function (e) {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          e.preventDefault();
+          setTab(activeTab === "editor" ? "preview" : "editor", true);
+        });
+        setTab("editor", false);
+
+        // ---- Mosque name: always one line. The name is measured with a
+        // hidden twin span at the base size; if it is wider than the
+        // sheet, the font size (in cqw, so the preview and the PDF render
+        // scale identically) shrinks until the whole name fits one line. ----
+        var nameEl = sheet.querySelector(".mosque-name");
+        var nameMeasure = document.createElement("span");
+        nameMeasure.setAttribute("aria-hidden", "true");
+        nameMeasure.style.cssText = "position:absolute;left:-99999px;top:0;visibility:hidden;white-space:nowrap;font-weight:800;letter-spacing:.01em;font-size:5.4cqw;";
+        sheet.appendChild(nameMeasure);
+        function fitMosqueName() {
+          if (!nameEl) return;
+          nameEl.style.fontSize = "";
+          var avail = nameEl.clientWidth;
+          if (avail <= 0) return;
+          nameMeasure.textContent = nameEl.textContent;
+          var needed = nameMeasure.offsetWidth;
+          if (needed > avail) {
+            nameEl.style.fontSize = (5.4 * (avail / needed) * 0.995).toFixed(3) + "cqw";
+          }
+        }
+
+        // ---- Teacher gender: শিক্ষক / শিক্ষিকা toggle buttons ----
+        var genderBtns = document.querySelectorAll("[data-gender]");
+        for (var gb = 0; gb < genderBtns.length; gb++) {
+          genderBtns[gb].addEventListener("click", function () {
+            document.getElementById("teacherGender").value = this.getAttribute("data-gender");
+            render();
+          });
+        }
+
+        // ---- Period mode: এক মাস (single) / একাধিক মাস (range) ----
+        var periodMode = "range";
+        var modeBtns = document.querySelectorAll("[data-mode]");
+        var endFields = document.querySelectorAll(".end-field");
+        function setPeriodMode(mode) {
+          periodMode = mode;
+          for (var i = 0; i < modeBtns.length; i++) {
+            modeBtns[i].classList.toggle("active", modeBtns[i].getAttribute("data-mode") === mode);
+          }
+          for (var j = 0; j < endFields.length; j++) {
+            endFields[j].hidden = mode === "single";
+          }
+          var smLabel = document.getElementById("startMonthLabel");
+          var syLabel = document.getElementById("startYearLabel");
+          if (smLabel) smLabel.textContent = mode === "single" ? "মাস" : "শুরুর মাস";
+          if (syLabel) syLabel.textContent = mode === "single" ? "বছর" : "শুরুর বছর";
+          render();
+        }
+        for (var mb = 0; mb < modeBtns.length; mb++) {
+          modeBtns[mb].addEventListener("click", function () {
+            setPeriodMode(this.getAttribute("data-mode"));
+          });
+        }
+
+        // ---- Reset: ask first with a warning dialog; only a confirm
+        // brings the sample data back, cancel leaves everything as-is. ----
+        var resetModal = document.getElementById("resetModal");
+        function openResetModal() {
+          resetModal.hidden = false;
+          document.getElementById("btnResetCancel").focus();
+        }
+        function closeResetModal() {
+          resetModal.hidden = true;
+          document.getElementById("btnReset").focus();
+        }
+        document.getElementById("btnReset").addEventListener("click", openResetModal);
+        document.getElementById("btnResetCancel").addEventListener("click", closeResetModal);
+        resetModal.addEventListener("click", function (e) {
+          if (e.target === resetModal) closeResetModal();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !resetModal.hidden) closeResetModal();
+        });
+        document.getElementById("btnResetConfirm").addEventListener("click", function () {
           fillForm(DEFAULTS);
           optHighlight.checked = true;
-          render();
+          setPeriodMode("range");
+          closeResetModal();
           showToast("স্যাম্পলের তথ্য আবার বসানো হয়েছে");
         });
 
@@ -147,6 +256,11 @@
           if (btnPrint.disabled) return;
           render();
           btnPrint.disabled = true;
+          // On the এডিটর tab the preview panel is hidden, and a hidden
+          // sheet would render blank — hop to the প্রিভিউ tab just for
+          // the capture, then come back to the এডিটর tab.
+          var backToEditor = previewPanel.hidden;
+          if (backToEditor) setTab("preview", false);
           showToast("PDF তৈরি হচ্ছে…", 8000);
           ensureFontsReady()
             .then(function () {
@@ -185,10 +299,10 @@
             })
             .then(function () {
               btnPrint.disabled = false;
+              if (backToEditor) setTab("editor", false);
             });
         });
 
         fillForm(DEFAULTS);
         render();
       })();
-    

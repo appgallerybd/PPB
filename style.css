@@ -1,4 +1,4 @@
-      :root{
+:root{
         color-scheme: dark;
         --bg:#0a1526;
         --panel:#12233f;
@@ -32,13 +32,33 @@
 
       .wrap{ max-width:1440px; margin:0 auto; padding:18px clamp(12px,2.5vw,28px) 40px; width:100%; }
 
-      /* ---------- Toolbar ---------- */
+      /* ---------- Top bar (toolbar + tabs, sticky) ---------- */
+      .topbar{
+        position:sticky; top:10px; z-index:40;
+        display:flex; flex-direction:column; gap:10px; margin-bottom:18px;
+      }
       .toolbar{
         display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center;
         background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
-        padding:12px 14px; box-shadow:var(--shadow); margin-bottom:18px;
-        position:sticky; top:10px; z-index:40;
+        padding:12px 14px; box-shadow:var(--shadow);
       }
+
+      /* ---------- Tabs ---------- */
+      .tabs{
+        display:flex; gap:6px;
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:6px; box-shadow:var(--shadow);
+      }
+      .tab-btn{
+        flex:1 1 0; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+        border:1px solid transparent; background:transparent; color:var(--ink-soft);
+        border-radius:9px; padding:9px 12px; font-weight:700; font-size:1.02rem; min-height:2.9rem;
+      }
+      .tab-btn svg{ width:19px; height:19px; flex:none; }
+      .tab-btn:hover{ color:var(--ink); }
+      .tab-btn.active{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+      .tab-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+      [hidden]{ display:none !important; }
       .toolbar .lead{ font-weight:600; font-size:1.02rem; margin-right:auto; display:flex; align-items:center; gap:9px; }
       .toolbar .lead .dot{ width:10px; height:10px; border-radius:50%; background:var(--accent); flex:none; }
       .toolbar .lead small{ display:block; font-weight:400; color:var(--ink-soft); font-size:.82rem; }
@@ -62,13 +82,43 @@
       .btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
       .btn.primary:hover{ filter:brightness(1.07); }
       .btn svg{ width:18px; height:18px; flex:none; }
+      .btn.danger{ background:var(--danger); border-color:var(--danger); color:#ffffff; }
+      .btn.danger:hover{ filter:brightness(1.07); border-color:var(--danger); }
 
-      /* ---------- Layout ---------- */
-      .layout{ display:grid; grid-template-columns:430px minmax(0,1fr); gap:20px; align-items:start; }
-      @media (max-width:1020px){ .layout{ grid-template-columns:1fr; } }
+      /* ---------- Segmented toggle (শিক্ষক/শিক্ষিকা, সময়কালের ধরন) ---------- */
+      .seg{
+        display:flex; gap:6px;
+        background:var(--field-bg); border:1px solid var(--line); border-radius:10px; padding:5px;
+      }
+      .seg button{
+        flex:1 1 0; border:1px solid transparent; background:transparent; color:var(--ink-soft);
+        border-radius:7px; padding:7px 10px; font-weight:700; min-height:2.6rem;
+      }
+      .seg button:hover{ color:var(--ink); }
+      .seg button.active{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+      .seg button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+      .field.seg-field{ margin-bottom:10px; }
+
+      /* ---------- Reset confirmation dialog ---------- */
+      .modal-backdrop{
+        position:fixed; inset:0; z-index:60;
+        background:rgba(3,8,18,.66);
+        display:flex; align-items:center; justify-content:center; padding:18px;
+      }
+      .modal{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        box-shadow:var(--shadow); padding:20px; width:100%; max-width:420px;
+      }
+      .modal h3{ margin:0 0 8px; font-size:1.15rem; font-weight:700; }
+      .modal p{ margin:0 0 18px; color:var(--ink-soft); }
+      .modal-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+      .modal-actions .btn{ flex:1 1 0; justify-content:center; white-space:nowrap; }
+
+      /* ---------- Layout (one panel at a time, chosen by the tabs) ---------- */
+      .layout{ display:block; }
 
       /* ---------- Form ---------- */
-      .form-panel{ display:flex; flex-direction:column; gap:14px; }
+      .form-panel{ display:flex; flex-direction:column; gap:14px; max-width:660px; margin:0 auto; }
       .card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); }
       .card h2{ margin:0 0 12px; font-size:1.05rem; font-weight:700; color:var(--accent); display:flex; align-items:center; gap:8px; }
       .card h2 .no{ background:var(--accent-soft); color:var(--accent); width:24px; height:24px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem; font-weight:700; flex:none; }
@@ -85,10 +135,7 @@
       .field input:focus, .field select:focus{ outline:2px solid var(--accent); outline-offset:0; border-color:var(--accent); }
 
       /* ---------- Preview ---------- */
-      .preview-panel{ position:sticky; top:14px; }
-      @media (max-width:1020px){ .preview-panel{ position:static; } }
-      .preview-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 2px 10px; }
-      .preview-head h2{ margin:0; font-size:1.05rem; font-weight:700; }
+      .preview-panel{ max-width:940px; margin:0 auto; }
       .stage{
         background:
           repeating-linear-gradient(45deg, rgba(140,175,225,.05) 0 14px, transparent 14px 28px),
@@ -111,6 +158,7 @@
       .sheet .mosque-name{
         margin:0; text-align:center; color:#e8112d; font-weight:800;
         font-size:5.4cqw; line-height:1.25; letter-spacing:.01em;
+        white-space:nowrap;
       }
       .sheet .mosque-addr{
         margin:.8cqw 0 0; text-align:center; font-size:2.45cqw; line-height:1.5; font-weight:600;
@@ -139,10 +187,14 @@
       .sheet.no-hl .hl, .sheet.no-hl .mosque-name{ color:#111111; }
       .sheet .sign{
         margin-top:6.5cqw; margin-left:auto; width:44%;
-        text-align:center; font-size:2.42cqw; line-height:1.75; font-weight:600;
+        text-align:center; font-size:2.42cqw; line-height:1.75; font-weight:400;
       }
       .sheet .sign .role{ font-weight:800; }
       .sheet .sign p{ margin:0; }
+      /* President's name is bold, with a signature-sized blank gap
+         between the "সভাপতি" line above and the name below it;
+         every other line in the block stays regular weight. */
+      .sheet .sign .pres-name{ font-weight:800; margin-top:8cqw; }
 
       .toast{
         position:fixed; left:50%; bottom:22px; transform:translate(-50%, 16px);
@@ -154,19 +206,19 @@
 
       /* ---------- Tablet ---------- */
       @media (max-width:1020px){
-        .preview-panel{ order:2; }
         .stage{ padding:18px; }
       }
 
       /* ---------- Mobile (phones) ---------- */
       @media (max-width:680px){
         .wrap{ padding:12px 10px 32px; }
+        .topbar{ gap:8px; margin-bottom:14px; }
         .toolbar{
           padding:12px;
           gap:8px;
-          margin-bottom:14px;
           border-radius:12px;
         }
+        .tabs{ border-radius:12px; }
         .toolbar .lead{
           flex:1 1 100%;
           margin-right:0;
@@ -195,9 +247,8 @@
           white-space:nowrap;
         }
         .toolbar .btn.primary{ flex-basis:100%; padding:12px 10px; font-size:1.02rem; }
-        .toolbar{ top:8px; }
+        .topbar{ top:8px; }
 
-        .layout{ gap:16px; }
         .form-panel{ gap:12px; }
         .card{ padding:14px 12px; border-radius:12px; }
         .card h2{ font-size:1rem; margin-bottom:10px; }
@@ -205,8 +256,6 @@
         .field label{ font-size:.86rem; }
         .field input, .field select{ padding:10px 11px; border-radius:10px; }
 
-        .preview-head{ flex-wrap:wrap; margin-bottom:8px; }
-        .preview-head h2{ font-size:1rem; }
         .stage{ padding:10px 8px; border-radius:12px; }
         .sheet-scaler{ max-width:100%; }
         .sheet{ box-shadow:0 8px 26px rgba(1,5,14,.5); }
@@ -245,10 +294,9 @@
         .no-print{ display:none !important; }
         .wrap{ max-width:none; padding:0; margin:0; }
         .layout{ display:block; }
-        .preview-panel{ position:static; }
+        .preview-panel{ display:block !important; }
         .stage{ background:none; border:none; box-shadow:none; padding:0; border-radius:0; }
         .sheet-scaler{ max-width:none; width:210mm; }
         .sheet{ width:210mm; height:297mm; aspect-ratio:auto; box-shadow:none; }
         .sheet .rule{ margin-left:-8.2cqw; margin-right:-8.2cqw; width:calc(100% + 16.4cqw); }
       }
-    

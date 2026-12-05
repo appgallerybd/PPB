@@ -15,7 +15,8 @@
   <body>
     <div class="wrap">
 
-      <!-- Toolbar -->
+      <!-- Toolbar + view tabs -->
+      <div class="topbar">
       <div class="toolbar no-print">
         <div class="lead">
           <span class="dot" aria-hidden="true"></span>
@@ -32,14 +33,26 @@
         </button>
         <button class="btn primary" id="btnPrint" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
-          PDF ডাউনলোড
+          প্রিন্ট - PDF
         </button>
+      </div>
+
+      <div class="tabs no-print" role="tablist" aria-label="এডিটর ও প্রিভিউ ট্যাব">
+        <button class="tab-btn active" id="tabEditor" type="button" role="tab" aria-selected="true" aria-controls="certForm" data-tab="editor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+          এডিটর
+        </button>
+        <button class="tab-btn" id="tabPreview" type="button" role="tab" aria-selected="false" aria-controls="previewPanel" data-tab="preview" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          প্রিভিউ
+        </button>
+      </div>
       </div>
 
       <div class="layout">
 
         <!-- ============ FORM ============ -->
-        <form class="form-panel no-print" id="certForm" autocomplete="off">
+        <form class="form-panel no-print" id="certForm" autocomplete="off" role="tabpanel" aria-labelledby="tabEditor">
 
           <section class="card">
             <h2><span class="no">১</span> মসজিদের তথ্য</h2>
@@ -75,11 +88,12 @@
                 <input id="teacherName" type="text" />
               </div>
               <div class="field full">
-                <label for="teacherGender">শিক্ষক না শিক্ষিকা</label>
-                <select id="teacherGender">
-                  <option value="শিক্ষক">পুরুষ — শিক্ষক</option>
-                  <option value="শিক্ষিকা">মহিলা — শিক্ষিকা</option>
-                </select>
+                <label>শিক্ষক না শিক্ষিকা</label>
+                <div class="seg" role="group" aria-label="শিক্ষক না শিক্ষিকা">
+                  <button type="button" class="active" data-gender="শিক্ষক">শিক্ষক</button>
+                  <button type="button" data-gender="শিক্ষিকা">শিক্ষিকা</button>
+                </div>
+                <input type="hidden" id="teacherGender" />
               </div>
               <div class="field">
                 <label for="fatherName">পিতার নাম</label>
@@ -136,20 +150,27 @@
 
           <section class="card">
             <h2><span class="no">৪</span> সময়কাল</h2>
+            <div class="field seg-field">
+              <label>সময়কালের ধরন</label>
+              <div class="seg" role="group" aria-label="সময়কালের ধরন">
+                <button type="button" data-mode="single">এক মাস</button>
+                <button type="button" data-mode="range" class="active">একাধিক মাস</button>
+              </div>
+            </div>
             <div class="grid2 keep2">
               <div class="field">
-                <label for="startMonth">শুরুর মাস</label>
+                <label for="startMonth" id="startMonthLabel">শুরুর মাস</label>
                 <select id="startMonth"></select>
               </div>
               <div class="field">
-                <label for="startYear">শুরুর বছর</label>
+                <label for="startYear" id="startYearLabel">শুরুর বছর</label>
                 <input id="startYear" type="text" inputmode="numeric" />
               </div>
-              <div class="field">
+              <div class="field end-field">
                 <label for="endMonth">শেষ মাস</label>
                 <select id="endMonth"></select>
               </div>
-              <div class="field">
+              <div class="field end-field">
                 <label for="endYear">শেষ বছর</label>
                 <input id="endYear" type="text" inputmode="numeric" />
               </div>
@@ -173,10 +194,7 @@
         </form>
 
         <!-- ============ PREVIEW ============ -->
-        <div class="preview-panel">
-          <div class="preview-head no-print">
-            <h2>লাইভ প্রিভিউ</h2>
-          </div>
+        <div class="preview-panel" id="previewPanel" role="tabpanel" aria-labelledby="tabPreview" hidden>
           <div class="stage">
             <div class="sheet-scaler">
               <div class="sheet" id="sheet" aria-label="প্রত্যয়নপত্রের প্রিভিউ">
@@ -194,7 +212,7 @@
 
                 <div class="sign">
                   <p class="role">সভাপতি</p>
-                  <p class="hl" data-out="presidentName"></p>
+                  <p class="hl pres-name" data-out="presidentName"></p>
                   <p class="hl" data-out="mosqueName"></p>
                   <p><span data-out="mosqueUpazila"></span>, <span data-out="mosqueDistrict"></span>।</p>
                   <p>মোবাইল নংঃ <span class="hl" data-out="mobile" data-num="1"></span></p>
@@ -207,11 +225,22 @@
       </div>
     </div>
 
+    <!-- Reset confirmation dialog -->
+    <div class="modal-backdrop no-print" id="resetModal" hidden>
+      <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="resetModalTitle" aria-describedby="resetModalDesc">
+        <h3 id="resetModalTitle">রিসেট করবেন?</h3>
+        <p id="resetModalDesc">আপনার দেওয়া সব তথ্য মুছে যাবে এবং আবার স্যাম্পলের তথ্য বসবে।</p>
+        <div class="modal-actions">
+          <button class="btn" id="btnResetCancel" type="button">বাতিল</button>
+          <button class="btn danger" id="btnResetConfirm" type="button">হ্যাঁ, রিসেট করুন</button>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast" role="status"></div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <!-- script moved to script.js -->
     <script src="script.js"></script>
   </body>
 </html>
