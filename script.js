@@ -1,4 +1,4 @@
-(function () {
+      (function () {
         "use strict";
 
         var MONTHS = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
@@ -123,75 +123,72 @@
           showToast("স্যাম্পলের তথ্য আবার বসানো হয়েছে");
         });
 
-        // The app runs inside a sandboxed frame where the browser's print
-        // command is blocked, so the button downloads a standalone
-        // print-ready copy of the certificate instead. Opened as a normal
-        // top-level page, that file prints (and saves as PDF) like any
-        // other web page.
-        function buildPrintDocument(sheetHtml) {
-          var css = [
-            "@page{ size:A4; margin:0; }",
-            "*{ box-sizing:border-box; }",
-            "body{ margin:0; background:#ffffff; font-family:'SolaimanLipi','Noto Serif Bengali',serif; }",
-            ".hint{ font-family:'SolaimanLipi','Noto Serif Bengali',serif; background:#12233f; color:#e9eff9;",
-            "  padding:12px 16px; font-size:15px; line-height:1.6; text-align:center; }",
-            ".hint b{ color:#ffffff; }",
-            "@media print{ .hint{ display:none !important; } }",
-            ".sheet{ background:#ffffff; color:#111111; width:210mm; height:297mm;",
-            "  padding:13.65mm 17.22mm; overflow:hidden;",
-            "  -webkit-print-color-adjust:exact; print-color-adjust:exact; }",
-            ".sheet .mosque-name{ margin:0; text-align:center; color:#e8112d; font-weight:800;",
-            "  font-size:11.34mm; line-height:1.25; letter-spacing:.01em; }",
-            ".sheet .mosque-addr{ margin:1.68mm 0 0; text-align:center; font-size:5.15mm;",
-            "  line-height:1.5; font-weight:600; }",
-            ".sheet .rule{ margin-top:3.57mm; margin-left:-17.22mm; margin-right:-17.22mm;",
-            "  width:calc(100% + 34.44mm); max-width:none; border-top:.88mm solid #111;",
-            "  height:1.79mm; border-bottom:.42mm solid #111; }",
-            ".sheet .doc-title{ margin:10.92mm 0 7.14mm; text-align:center; font-size:6.09mm; font-weight:700; }",
-            ".sheet p.body{ margin:0 0 5.46mm; font-size:5.08mm; line-height:1.95;",
-            "  text-align:justify; font-weight:500; }",
-            ".sheet p.indent{ text-indent:12.6mm; }",
-            ".sheet .b{ font-weight:800; }",
-            ".sheet .hl{ color:#e8112d; }",
-            ".sheet.no-hl .hl, .sheet.no-hl .mosque-name{ color:#111111; }",
-            ".sheet .sign{ margin-top:13.65mm; margin-left:auto; width:44%; text-align:center;",
-            "  font-size:5.08mm; line-height:1.75; font-weight:600; }",
-            ".sheet .sign .role{ font-weight:800; }",
-            ".sheet .sign p{ margin:0; }"
-          ].join("\n");
-          return "<!doctype html>\n<html lang=\"bn\">\n<head>\n<meta charset=\"utf-8\" />\n" +
-            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n" +
-            "<title>" + document.title + "</title>\n" +
-            "<link href=\"https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700;800&display=swap\" rel=\"stylesheet\" />\n" +
-            "<link href=\"https://fonts.maateen.me/solaiman-lipi/font.css\" rel=\"stylesheet\" />\n" +
-            "<style>\n" + css + "\n</style>\n</head>\n<body>\n" +
-            "<div class=\"hint\">প্রিন্ট করতে ব্রাউজারের মেনু থেকে <b>Print</b> চাপুন (কম্পিউটারে Ctrl + P) — প্রিন্টার বেছে প্রিন্ট করুন, অথবা <b>Save as PDF</b> বেছে PDF সেভ করুন।</div>\n" +
-            sheetHtml + "\n" +
-            "</body>\n</html>";
+        // PDF download: render the white A4 sheet at high resolution with
+        // html2canvas and wrap the image in a real PDF via jsPDF, so one
+        // tap on the button downloads an actual .pdf file — no .html file,
+        // no print dialog. Works on mobile browsers too.
+        // The sheet's parent (.sheet-scaler) is rendered instead of the
+        // sheet itself so the container-query (cqw) sizes the sheet is
+        // laid out with keep resolving correctly in the render.
+        function ensureFontsReady() {
+          var loads = [];
+          if (document.fonts && document.fonts.load) {
+            loads.push(document.fonts.load("800 40px \"SolaimanLipi\""));
+            loads.push(document.fonts.load("600 20px \"SolaimanLipi\""));
+            loads.push(document.fonts.load("500 20px \"SolaimanLipi\""));
+          }
+          return Promise.all(loads).then(function () {
+            return document.fonts ? document.fonts.ready : null;
+          });
         }
 
-        document.getElementById("btnPrint").addEventListener("click", function () {
+        var btnPrint = document.getElementById("btnPrint");
+        btnPrint.addEventListener("click", function () {
+          if (btnPrint.disabled) return;
           render();
-          try {
-            var clone = sheet.cloneNode(true);
-            clone.removeAttribute("id");
-            var html = buildPrintDocument(clone.outerHTML);
-            var blob = new Blob([html], { type: "text/html;charset=utf-8" });
-            var url = URL.createObjectURL(blob);
-            var v = currentValues();
-            var a = document.createElement("a");
-            a.href = url;
-            a.download = "প্রত্যয়নপত্র-" + (v.teacherName || "শিক্ষক") + ".html";
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-            showToast("প্রিন্টের ফাইল ডাউনলোড হয়েছে — ফাইলটি খুললেই প্রিন্ট / PDF করা যাবে", 4200);
-          } catch (err) {
-            showToast("ফাইল তৈরি করা যায়নি — আবার চেষ্টা করুন", 3200);
-          }
+          btnPrint.disabled = true;
+          showToast("PDF তৈরি হচ্ছে…", 8000);
+          ensureFontsReady()
+            .then(function () {
+              if (typeof html2canvas === "undefined" || !window.jspdf || !window.jspdf.jsPDF) {
+                throw new Error("pdf libs unavailable");
+              }
+              // Aim for ~2480px wide output (≈300 DPI on A4), capped so
+              // phone browsers stay within canvas memory limits.
+              var scale = Math.min(4, Math.max(2, Math.round(2480 / sheet.offsetWidth)));
+              return html2canvas(sheet.parentElement, {
+                scale: scale,
+                backgroundColor: "#ffffff",
+                useCORS: true,
+                logging: false,
+                onclone: function (doc, clonedEl) {
+                  var s = clonedEl.querySelector(".sheet");
+                  if (s) { s.style.boxShadow = "none"; }
+                }
+              });
+            })
+            .then(function (canvas) {
+              var imgData = canvas.toDataURL("image/jpeg", 0.95);
+              var pdf = new window.jspdf.jsPDF({
+                unit: "mm",
+                format: "a4",
+                orientation: "portrait",
+                compress: true
+              });
+              pdf.addImage(imgData, "JPEG", 0, 0, 210, 297);
+              var v = currentValues();
+              pdf.save("প্রত্যয়নপত্র-" + (v.teacherName || "শিক্ষক") + ".pdf");
+              showToast("PDF ডাউনলোড হয়েছে", 2600);
+            })
+            .catch(function () {
+              showToast("PDF তৈরি করা যায়নি — আবার চেষ্টা করুন", 3200);
+            })
+            .then(function () {
+              btnPrint.disabled = false;
+            });
         });
 
         fillForm(DEFAULTS);
         render();
       })();
+    

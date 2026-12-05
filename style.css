@@ -1,4 +1,4 @@
-:root{
+      :root{
         color-scheme: dark;
         --bg:#0a1526;
         --panel:#12233f;
@@ -251,5 +251,4 @@
         .sheet{ width:210mm; height:297mm; aspect-ratio:auto; box-shadow:none; }
         .sheet .rule{ margin-left:-8.2cqw; margin-right:-8.2cqw; width:calc(100% + 16.4cqw); }
       }
-
-\n" + css + "\n
+    
