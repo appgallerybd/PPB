@@ -243,7 +243,16 @@
     actionDock.classList.toggle("open", open);
     widgetBtn.setAttribute("aria-expanded", open ? "true" : "false");
     widgetBtn.setAttribute("aria-label", open ? "অপশন বন্ধ করুন" : "অপশন খুলুন");
+    // While the bar is masked shut its buttons are out of
+    // the tab order and hidden from assistive tech; opening
+    // the bar restores them.
+    dockBar.setAttribute("aria-hidden", open ? "false" : "true");
+    var barBtns = dockBar.querySelectorAll("button");
+    for (var bi = 0; bi < barBtns.length; bi++) {
+      barBtns[bi].tabIndex = open ? 0 : -1;
+    }
   }
+  setDock(false);
   widgetBtn.addEventListener("click", function (e) {
     e.stopPropagation();
     setDock(!dockIsOpen());
@@ -256,7 +265,7 @@
     if (e.key === "Escape" && dockIsOpen()) setDock(false);
   });
 
-  // ---- Highlight: the marker icon in the dock bar toggles the
+  // ---- Highlight: the blue droplet icon in the dock bar toggles the
   // blue highlight on the certificate. It drives the same
   // hidden checkbox the render reads, and stays lit while the
   // highlight is on. ----
@@ -349,8 +358,11 @@
     }
     var smLabel = document.getElementById("startMonthLabel");
     var syLabel = document.getElementById("startYearLabel");
-    if (smLabel) smLabel.textContent = mode === "single" ? "মাস" : "শুরুর মাস";
-    if (syLabel) syLabel.textContent = mode === "single" ? "বছর" : "শুরুর বছর";
+    // Only the text span is rewritten — the label's icon stays.
+    var smText = smLabel ? smLabel.querySelector(".ltx") : null;
+    var syText = syLabel ? syLabel.querySelector(".ltx") : null;
+    if (smText) smText.textContent = mode === "single" ? "মাস" : "শুরুর মাস";
+    if (syText) syText.textContent = mode === "single" ? "বছর" : "শুরুর বছর";
     render();
   }
   for (var mb = 0; mb < modeBtns.length; mb++) {
@@ -430,6 +442,27 @@
         if (backToEditor) setTab("editor", false);
       });
   });
+
+  // ---- Fixed header spacer: the toolbar is position:fixed,
+  // so it can never scroll away with the page. The spacer in
+  // the flow reserves exactly the header's height plus its
+  // top offset and the gap below it, so the form always starts
+  // right under the header at any width — re-measured on
+  // resize and once the webfont has loaded (which can change
+  // the header's height slightly). ----
+  var toolbarEl = document.querySelector(".toolbar");
+  var toolbarSpacer = document.getElementById("toolbarSpacer");
+  function fitHeaderSpacer() {
+    if (!toolbarEl || !toolbarSpacer) return;
+    var top = parseFloat(window.getComputedStyle(toolbarEl).top) || 0;
+    toolbarSpacer.style.height = (toolbarEl.offsetHeight + top + 12) + "px";
+  }
+  window.addEventListener("resize", fitHeaderSpacer);
+  window.addEventListener("load", fitHeaderSpacer);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(fitHeaderSpacer);
+  }
+  fitHeaderSpacer();
 
   // Startup: restore whatever the user saved in this browser on a
   // previous visit; if nothing is saved yet, start from the empty

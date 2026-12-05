@@ -57,20 +57,31 @@ button, select, input{ font-family:inherit; font-size:1rem; min-height:2.75rem; 
 button{ cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 input, select{ -webkit-tap-highlight-color:transparent; }
 
-.wrap{ max-width:1440px; margin:0 auto; padding:18px clamp(12px,2.5vw,28px) 40px; width:100%; }
+.wrap{ max-width:1440px; margin:0 auto; padding:0 clamp(12px,2.5vw,28px) 40px; width:100%; }
 
 /* ---------- Top bar ---------- */
 /* The header bar leads the page: the app title in English on
-   the left, then the print/PDF button and the round preview
-   button at the top-right. It scrolls away with the page, so
-   on a phone the header never sits on top of the content as a
-   tall blank block while scrolling. */
+   the left, then the action dock at the top-right — one round
+   widget button that opens the pill bar with the
+   preview/editor toggle, the PDF button and the highlight
+   toggle. The bar is fixed: it is pinned to the top of the
+   viewport and can never scroll away, while the editor and
+   preview below it scroll underneath, so the title and the
+   action icons are always within reach. A spacer div in the
+   flow reserves its exact height (JS-measured) so the content
+   starts right below it. It is hidden in print via
+   .no-print. */
 .toolbar{
+  position:fixed; top:12px; left:50%; transform:translateX(-50%);
+  width:min(1384px, calc(100% - clamp(24px, 5vw, 56px)));
+  z-index:40;
   display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center;
   background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
   padding:12px 14px; box-shadow:var(--shadow);
-  margin-bottom:10px;
 }
+/* In-flow placeholder reserving the fixed header's space;
+   its exact height is set from JS (see fitHeaderSpacer). */
+.toolbar-spacer{ height:96px; }
 
 /* ---------- Top-right action dock ---------- */
 /* One round button with the widget (sliders) icon sits at the
@@ -96,23 +107,33 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .dock-fab:hover{ filter:brightness(1.08); }
 .dock-fab:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
-/* The expanding pill bar: closed, it collapses to nothing
-   beside the round button; open, it grows leftward and its
-   icons fade and slide in one after another, nearest the
-   button first, so the row feels like it spreads out of the
-   round button. */
+/* The expanding pill bar: closed, it collapses away beside
+   the round button; open, it spreads out to the button's
+   left and its icons fade and slide in one after another,
+   nearest the button first, so the row feels like it spreads
+   out of the round button. The bar itself has no visible
+   frame at all: its background, border and shadow stay fully
+   transparent in both states, so nothing outlines the
+   spreading icons — only the spread animation itself is
+   seen. Closed, the bar is masked away with clip-path alone
+   (its buttons keep their full size and stay one tap of the
+   round button away), and JS takes the buttons out of the
+   tab order until it opens. */
 .dock-bar{
   display:flex; align-items:center; gap:4px;
-  background:var(--panel-2); border:1px solid transparent; border-radius:999px;
+  background:transparent; border:1px solid transparent; border-radius:999px;
   box-shadow:none;
-  padding:5px 0; max-width:0; opacity:0; visibility:hidden;
-  transform:translateX(16px); overflow:hidden; white-space:nowrap;
-  transition:max-width .38s ease, opacity .28s ease, transform .38s ease, padding .38s ease, border-color .38s ease, box-shadow .38s ease, visibility 0s linear .38s;
+  padding:5px;
+  clip-path:inset(-25% -8% -25% 100%);
+  transform:translateX(12px);
+  pointer-events:none;
+  transition:clip-path .38s ease, transform .38s ease;
 }
 .action-dock.open .dock-bar{
-  max-width:200px; opacity:1; visibility:visible; transform:translateX(0);
-  padding:5px; border-color:var(--line); box-shadow:var(--shadow);
-  transition:max-width .38s ease, opacity .28s ease, transform .38s ease, padding .38s ease, border-color .38s ease, box-shadow .38s ease, visibility 0s;
+  clip-path:inset(-25% -8% -25% -8%);
+  transform:translateX(0);
+  pointer-events:auto;
+  transition:clip-path .38s ease, transform .38s ease;
 }
 @keyframes dockIn{ from{ opacity:0; transform:translateX(12px); } to{ opacity:1; transform:translateX(0); } }
 .action-dock.open .dock-bar > *{ animation:dockIn .26s ease both; }
@@ -128,6 +149,15 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .dock-icon svg{ width:24px; height:24px; flex:none; }
 .dock-icon:hover{ background:var(--accent-soft); color:var(--accent); }
 .dock-icon.active{ background:var(--accent); border-color:var(--accent); color:#ffffff; box-shadow:0 2px 8px rgba(24,119,242,.32); }
+
+/* The highlight toggle's icon is a droplet filled with the
+   Facebook blue itself, so the blue colour the toggle stands
+   for is visible right in the icon — not just in the button
+   around it. While the highlight is on, the button fills
+   blue as before and the droplet turns white to stay clear
+   against it. */
+#btnHighlight .drop-fill{ fill:var(--accent); stroke:var(--accent-hover); }
+#btnHighlight.active .drop-fill{ fill:#ffffff; stroke:#ffffff; }
 .dock-icon:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
 /* The preview/editor toggle swaps its icon with the view:
@@ -148,15 +178,6 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .toolbar .lead .dot{ width:10px; height:10px; border-radius:50%; background:var(--accent); flex:none; }
 .toolbar .lead small{ display:block; font-weight:400; color:var(--ink-soft); font-size:.82rem; }
 
-.btn{
-  border:1px solid var(--line); background:var(--panel-2); color:var(--ink);
-  border-radius:10px; padding:8px 16px; font-weight:600; display:inline-flex; align-items:center; gap:8px;
-}
-.btn:hover{ border-color:var(--accent); }
-.btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); box-shadow:0 2px 8px rgba(24,119,242,.32); }
-.btn.primary:hover{ background:var(--accent-hover); border-color:var(--accent-hover); filter:none; }
-.btn svg{ width:18px; height:18px; flex:none; }
-
 /* ---------- Segmented toggle (শিক্ষক/শিক্ষিকা, সময়কালের ধরন) ---------- */
 .seg{
   display:flex; gap:6px;
@@ -165,13 +186,15 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 .seg button{
   flex:1 1 0; border:1px solid transparent; background:transparent; color:var(--ink-soft);
   border-radius:7px; padding:7px 10px; font-weight:700; min-height:2.6rem;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
 }
+.seg button svg{ width:18px; height:18px; flex:none; }
 .seg button:hover{ color:var(--ink); }
 .seg button.active{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .seg button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .field.seg-field{ margin-bottom:10px; }
 
-/* ---------- Layout (one panel at a time, chosen by the round preview button) ---------- */
+/* ---------- Layout (one panel at a time, chosen by the dock's preview/editor toggle) ---------- */
 .layout{ display:block; }
 
 /* ---------- Form ---------- */
@@ -184,7 +207,10 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 @media (max-width:480px){ .grid3{ grid-template-columns:1fr 1fr; } }
 .field{ display:flex; flex-direction:column; gap:4px; min-width:0; }
 .field.full{ grid-column:1 / -1; }
-.field label{ font-size:.88rem; font-weight:600; color:var(--ink-soft); }
+.field label{ font-size:.88rem; font-weight:600; color:var(--ink-soft); display:flex; align-items:center; gap:6px; }
+/* Premium line icon at the head of every field label, in the
+   Facebook blue, so each field is recognised at a glance. */
+.field label svg{ width:17px; height:17px; flex:none; color:var(--accent); }
 .field input, .field select{
   border:1px solid var(--line); background:var(--field-bg); color:var(--ink);
   border-radius:9px; padding:8px 11px; width:100%;
@@ -323,12 +349,13 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 
 /* ---------- Mobile (phones) ---------- */
 @media (max-width:680px){
-  .wrap{ padding:12px 10px 32px; }
+  .wrap{ padding:0 10px 32px; }
   .toolbar{
+    top:8px;
+    width:calc(100% - 20px);
     padding:10px;
     gap:8px;
     border-radius:12px;
-    margin-bottom:8px;
   }
   .dock-fab{ width:56px; height:56px; min-height:56px; }
   .dock-fab svg{ width:25px; height:25px; }
@@ -343,15 +370,6 @@ input, select{ -webkit-tap-highlight-color:transparent; }
   }
   .toolbar .lead .dot{ margin-top:6px; }
   .toolbar .lead small{ font-size:.8rem; line-height:1.45; margin-top:2px; }
-  .toolbar .btn{
-    flex:1 1 auto;
-    justify-content:center;
-    padding:10px 10px;
-    min-width:0;
-    white-space:nowrap;
-  }
-  .toolbar .btn.primary{ padding:10px; font-size:1.02rem; }
-
   .form-panel{ gap:12px; }
   .card{ padding:14px 12px; border-radius:12px; }
   .card h2{ font-size:1rem; margin-bottom:10px; }
