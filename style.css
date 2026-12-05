@@ -179,6 +179,52 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 #btnHighlight.active .drop-fill{ fill:#ffffff; stroke:#ffffff; }
 .dock-icon:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
+/* ---------- Premium idle motion on the pill's icons ----------
+   The four header icons stay gently alive: each one floats
+   and breathes on its own staggered delay, so a soft wave
+   travels along the pill; a short arc of brighter light
+   slowly circles each icon's ring, the four glints offset
+   from one another so they chase around the bar; and a
+   hover or tap lifts the icon with a light scale. All of it
+   runs on transform and opacity only, so the pill's size
+   and layout never shift, and every button's click and
+   toggle behaviour is exactly as before. With
+   prefers-reduced-motion the motion stops (see the
+   reduced-motion block below). */
+.dock-icon{ position:relative; transition:transform .25s ease; }
+.dock-icon:hover{ transform:scale(1.08); }
+.dock-icon:active{ transform:scale(.93); }
+.dock-icon svg{ animation:dock-float 3.4s ease-in-out infinite; }
+.dock-bar .dock-icon:nth-child(2) svg{ animation-delay:.45s; }
+.dock-bar .dock-icon:nth-child(3) svg{ animation-delay:.9s; }
+.dock-bar .dock-icon:nth-child(4) svg{ animation-delay:1.35s; }
+@keyframes dock-float{
+  0%,100%{ transform:translateY(.8px) scale(1); }
+  50%{ transform:translateY(-1.4px) scale(1.06); }
+}
+/* The travelling shimmer: a masked ring just outside each
+   button's border carrying one bright arc of Facebook-blue
+   light, rotating slowly and endlessly. */
+.dock-icon::after{
+  content:""; position:absolute; inset:-2.5px; border-radius:50%; pointer-events:none;
+  background:conic-gradient(from 0deg, transparent 0deg 235deg, rgba(24,119,242,.55) 305deg, rgba(140,200,255,.95) 335deg, transparent 360deg);
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  animation:dock-ring-spin 4.2s linear infinite;
+}
+.dock-bar .dock-icon:nth-child(2)::after{ animation-delay:-1.05s; }
+.dock-bar .dock-icon:nth-child(3)::after{ animation-delay:-2.1s; }
+.dock-bar .dock-icon:nth-child(4)::after{ animation-delay:-3.15s; }
+@keyframes dock-ring-spin{ to{ transform:rotate(360deg); } }
+@media (prefers-color-scheme: dark){
+  .dock-icon::after{
+    background:conic-gradient(from 0deg, transparent 0deg 235deg, rgba(120,180,255,.5) 305deg, rgba(190,220,255,.95) 335deg, transparent 360deg);
+  }
+}
+/* The share button's in-flight pulse still wins over the
+   idle float while a share is being built. */
+.dock-bar .dock-icon.loading svg{ animation:dock-pulse 1.1s ease-in-out infinite; }
+
 /* Preview and editor share one toggle button: in the
    editor it shows the eye (tap to open the preview), and in
    the preview it shows the square-pen editor icon (tap to return
@@ -569,6 +615,9 @@ input, select{ -webkit-tap-highlight-color:transparent; }
 @media (prefers-reduced-motion: reduce){
   .toast{ transition:none; }
   .dock-icon.loading svg{ animation:none; }
+  .dock-icon svg, .dock-icon::after{ animation:none !important; }
+  .dock-icon{ transition:none; }
+  .dock-icon:hover, .dock-icon:active{ transform:none; }
   .splash{ transition:none; }
   .splash *, .splash-badge::after{ animation:none !important; }
   .splash-brand{ background-position:0 0; }
